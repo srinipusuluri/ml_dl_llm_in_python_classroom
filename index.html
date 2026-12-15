@@ -29,14 +29,14 @@ pre{margin:0;white-space:pre-wrap;overflow:auto;background:#050d19;border:1px so
 @media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:relative;top:auto;max-height:300px}}
 </style></head>
 <body>
-<header><div class="top"><div class="brand"><div class="logo">🧠</div><div><div class="eyebrow">AI Simplified · ML · Deep Learning · LLMs</div><h1>Machine Learning to LLMs — Zero-to-Practice</h1><p>Understand · edit the code · run it in your browser · move forward</p></div></div><div class="pill" id="lessonCount"></div></div><div class="progress-wrap"><div class="track"><div class="bar" id="progress"></div></div><div class="progress-label" id="progressText"></div></div></header>
+<header><div class="top"><div class="brand"><div class="logo">🧠</div><div><div class="eyebrow">AI Simplified · ML · Deep Learning · LLMs · LangChain · Claude Code</div><h1>Machine Learning to LLMs — Zero-to-Practice</h1><p>Understand · edit the code · run it in your browser · move forward</p></div></div><div class="pill" id="lessonCount"></div></div><div class="progress-wrap"><div class="track"><div class="bar" id="progress"></div></div><div class="progress-label" id="progressText"></div></div></header>
 <div class="layout"><aside><input class="search" id="search" placeholder="Find a topic…"><div id="nav"></div></aside>
 <main><section class="hero"><span class="tag" id="gtag">Classroom</span><h2 id="title"></h2><p id="subtitle"></p></section>
 <section class="card"><h3>🎯 What this concept is about</h3><div class="explain" id="explanation"></div><div class="note" id="tip"></div></section>
 <section class="card"><div class="code-head"><h3>⌨️ Runnable example (editable)</h3><span>Edit the code, then run it</span></div><textarea id="code" spellcheck="false"></textarea><div class="actions"><button class="run" id="run">▶ Run this code</button><button class="secondary" id="reset">↺ Restore example</button><span class="runner-status" id="status">Python loads on first run (NumPy / scikit-learn load only when imported)</span></div><div class="output-label">Live output</div><div class="output" id="output">Press “Run this code”.</div></section>
 <section class="card lib" id="libCard"><h3>🔧 Same idea with the real library <span class="small" style="margin:0">(reference — run in Colab / local, not in browser)</span></h3><pre id="lib"></pre></section>
 <section class="card"><h3>🧠 Remember this</h3><div class="explain" id="remember"></div></section>
-<div class="navrow"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next lesson →</button></div><p class="small">Code runs in your browser via Pyodide (Python → WebAssembly); the first run needs internet and the first import of NumPy/scikit-learn/pandas takes a few seconds. PyTorch, TensorFlow and Hugging Face can't run in the browser, so deep-learning and LLM lessons are built from scratch with NumPy — which is the best way to understand them — with the real-library equivalent shown below each example.</p>
+<div class="navrow"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next lesson →</button></div><p class="small">Code runs in your browser via Pyodide (Python → WebAssembly); the first run needs internet and the first import of NumPy/scikit-learn/pandas takes a few seconds. PyTorch, TensorFlow and Hugging Face can't run in the browser, so deep-learning and LLM lessons are built from scratch with NumPy — which is the best way to understand them — with the real-library equivalent shown below each example. The LangChain / LangGraph / LangSmith and Claude Code lessons work the same way: each runs a small pure-Python version of the idea so you can see how it works, and shows the real library, CLI or config file to use on your own machine (they need API keys, so they can't run in the browser).</p>
 </main></div>
 <script>
 const lessons = [
@@ -669,7 +669,809 @@ for t, a in zip(tests, answers):
     ok = t["expect"] in a.lower()
     passed += ok
     print("PASS" if ok else "FAIL", "|", t["q"], "->", a)
-print(f"score: {passed}/{len(tests)}")`}
+print(f"score: {passed}/{len(tests)}")`},
+/* ---------------- 04 LangChain · LangGraph · LangSmith ---------------- */
+{g:"04 · LangChain · LangGraph · LangSmith",t:"LangChain: prompts, models & chains (LCEL)",e:"LangChain lets you snap small steps together with the | (pipe) operator: a prompt template fills in variables, a model generates text, and an output parser cleans the result. Every step is a 'Runnable' with the same methods (invoke, batch, stream), so any step can be swapped. Below we rebuild the pipe idea in 15 lines so you can see there is no magic.",tip:"Change the chain order or add a fourth step (for example an uppercase parser) and re-run.",r:"chain = prompt | model | parser — each piece is a Runnable with invoke() and batch().",m:"LCEL = LangChain Expression Language: compose steps with |.",c:`# A tiny re-creation of LangChain's pipe operator (LCEL)
+class Runnable:
+    def __init__(self, fn, name):
+        self.fn, self.name = fn, name
+    def invoke(self, x):
+        return self.fn(x)
+    def batch(self, xs):
+        return [self.invoke(x) for x in xs]
+    def __or__(self, other):
+        return Runnable(lambda x: other.invoke(self.invoke(x)),
+                        self.name + " | " + other.name)
+
+prompt = Runnable(lambda d: f"Explain {d['topic']} to a {d['level']}.", "prompt")
+fake_llm = Runnable(lambda text: f"<model> Sure! ({text})", "llm")
+parser = Runnable(lambda s: s.replace("<model> ", ""), "parser")
+
+chain = prompt | fake_llm | parser
+print("chain :", chain.name)
+print("invoke:", chain.invoke({"topic": "overfitting", "level": "10-year-old"}))
+print("batch :", chain.batch([
+    {"topic": "KV cache", "level": "student"},
+    {"topic": "RAG", "level": "manager"},
+]))`,p:`# pip install langchain langchain-anthropic   (needs ANTHROPIC_API_KEY)
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_anthropic import ChatAnthropic
+
+prompt = ChatPromptTemplate.from_template("Explain {topic} to a {level}.")
+model = ChatAnthropic(model="claude-sonnet-5-5")
+chain = prompt | model | StrOutputParser()
+
+print(chain.invoke({"topic": "overfitting", "level": "10-year-old"}))
+print(chain.batch([{"topic": "KV cache", "level": "student"},
+                   {"topic": "RAG", "level": "manager"}]))
+for chunk in chain.stream({"topic": "LCEL", "level": "beginner"}):
+    print(chunk, end="")`},
+{g:"04 · LangChain · LangGraph · LangSmith",t:"LangChain: tools & agents",e:"A tool is a normal function plus a name, a description and typed arguments, so a model can choose to call it. An agent is a loop: the model looks at the conversation, either asks for a tool call or gives a final answer; if it asked for a tool, we run it, add the result to the conversation, and loop again. Here the 'model' is scripted so the loop is easy to see.",tip:"Add a second tool call: make fake_model ask for add(2, 40) after the weather result.",r:"Agent = model + tools + loop until the model stops asking for tools.",m:"Good tool descriptions matter: the model picks tools by reading them.",c:`import inspect, json
+
+def tool(fn):
+    """Turn a function into a tool: name + description + argument types."""
+    params = {n: p.annotation.__name__ for n, p in inspect.signature(fn).parameters.items()}
+    fn.spec = {"name": fn.__name__, "description": (fn.__doc__ or "").strip(), "args": params}
+    return fn
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two integers."""
+    return a + b
+
+@tool
+def get_weather(city: str) -> str:
+    """Get the weather for a city."""
+    return f"It's sunny in {city}."
+
+TOOLS = {t.__name__: t for t in (add, get_weather)}
+for t in TOOLS.values():
+    print("tool spec:", json.dumps(t.spec))
+
+# A scripted 'model': first asks for a tool, then answers using the result
+def fake_model(messages):
+    last = messages[-1]
+    if last["role"] == "user":
+        return {"tool_call": {"name": "get_weather", "args": {"city": "Dallas"}}}
+    return {"text": "Final answer -> " + last["content"]}
+
+messages = [{"role": "user", "content": "Weather in Dallas?"}]
+while True:
+    reply = fake_model(messages)
+    if "tool_call" in reply:
+        call = reply["tool_call"]
+        result = TOOLS[call["name"]](**call["args"])
+        print("agent ran tool:", call["name"], call["args"])
+        messages.append({"role": "tool", "content": result})
+    else:
+        print(reply["text"])
+        break`,p:`# pip install langchain langchain-anthropic   (LangChain 1.x)
+from langchain.agents import create_agent
+from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    """Get the weather for a city."""
+    return f"It's sunny in {city}."
+
+agent = create_agent(
+    model="anthropic:claude-sonnet-5-5",
+    tools=[get_weather],
+    system_prompt="You are a helpful assistant. Use tools when needed.",
+)
+result = agent.invoke({"messages": [{"role": "user", "content": "Weather in Dallas?"}]})
+print(result["messages"][-1].content)`},
+{g:"04 · LangChain · LangGraph · LangSmith",t:"LangGraph: state, nodes & conditional edges",e:"LangGraph models a workflow as a graph. A shared state (a dict) flows through nodes (functions that return a partial update). Normal edges say what runs next; conditional edges call a router function that looks at the state and picks the next node. That is how you build loops such as write → review → write again until good enough.",tip:"Change the score threshold in route() and watch how many loops it takes.",r:"LangGraph = state + nodes + edges (+ conditional edges for loops and branches).",m:"Nodes return updates, not the whole state; the graph merges them.",c:`START, END = "__start__", "__end__"
+
+class StateGraph:
+    def __init__(self):
+        self.nodes, self.edges, self.routers = {}, {}, {}
+    def add_node(self, name, fn): self.nodes[name] = fn
+    def add_edge(self, a, b): self.edges[a] = b
+    def add_conditional_edges(self, a, router, mapping):
+        self.routers[a] = (router, mapping)
+    def compile(self): return self
+    def invoke(self, state):
+        node = self.edges[START]
+        while node != END:
+            state = {**state, **self.nodes[node](state)}   # merge partial update
+            print(f"{node:7} -> {state}")
+            if node in self.routers:
+                router, mapping = self.routers[node]
+                node = mapping[router(state)]
+            else:
+                node = self.edges[node]
+        return state
+
+def write(s):  return {"draft": s["draft"] + " more detail.", "tries": s["tries"] + 1}
+def review(s): return {"score": min(10, len(s["draft"]) // 10)}
+def route(s):  return "done" if s["score"] >= 5 or s["tries"] >= 4 else "again"
+
+g = StateGraph()
+g.add_node("write", write)
+g.add_node("review", review)
+g.add_edge(START, "write")
+g.add_edge("write", "review")
+g.add_conditional_edges("review", route, {"again": "write", "done": END})
+app = g.compile()
+
+final = app.invoke({"draft": "Draft:", "score": 0, "tries": 0})
+print("FINAL:", final["tries"], "tries, score", final["score"])`,p:`# pip install langgraph
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    draft: str
+    score: int
+    tries: int
+
+def write(s: State):  return {"draft": s["draft"] + " more detail.", "tries": s["tries"] + 1}
+def review(s: State): return {"score": min(10, len(s["draft"]) // 10)}
+def route(s: State):  return "done" if s["score"] >= 5 or s["tries"] >= 4 else "again"
+
+g = StateGraph(State)
+g.add_node("write", write)
+g.add_node("review", review)
+g.add_edge(START, "write")
+g.add_edge("write", "review")
+g.add_conditional_edges("review", route, {"again": "write", "done": END})
+app = g.compile()
+
+print(app.invoke({"draft": "Draft:", "score": 0, "tries": 0}))`},
+{g:"04 · LangChain · LangGraph · LangSmith",t:"LangGraph: memory with checkpointers & threads",e:"By default a graph forgets everything after each run. A checkpointer saves the state after every step, keyed by a thread_id. Call the graph again with the same thread_id and it continues the conversation; use a different thread_id and you get a fresh conversation. The same mechanism powers human-in-the-loop pauses and resuming after a crash.",tip:"Ask 'What is my name?' on thread-2 before saying hi there and see the difference.",r:"Checkpointer + thread_id = persistent memory per conversation.",m:"InMemorySaver is for learning; use a database-backed saver (SQLite/Postgres) in production.",c:`class Checkpointer:
+    """Saves state per thread_id, like LangGraph's InMemorySaver."""
+    def __init__(self):
+        self.store = {}
+    def load(self, thread_id):
+        return self.store.get(thread_id, {"messages": []})
+    def save(self, thread_id, state):
+        self.store[thread_id] = state
+
+def chat_node(state):
+    msgs = state["messages"]
+    names = [m["content"].split("I'm ")[1] for m in msgs if "I'm " in m["content"]]
+    last = msgs[-1]["content"]
+    if "my name" in last.lower():
+        reply = f"Your name is {names[-1]}." if names else "I don't know your name yet."
+    else:
+        reply = "Nice to meet you!"
+    return {"messages": msgs + [{"role": "assistant", "content": reply}]}
+
+class App:
+    def __init__(self, checkpointer):
+        self.cp = checkpointer
+    def invoke(self, user_text, thread_id):
+        state = self.cp.load(thread_id)                       # restore memory
+        state = {"messages": state["messages"] + [{"role": "user", "content": user_text}]}
+        state = chat_node(state)
+        self.cp.save(thread_id, state)                        # checkpoint
+        return state["messages"][-1]["content"]
+
+app = App(Checkpointer())
+print("thread-1:", app.invoke("Hi, I'm Srini", "thread-1"))
+print("thread-1:", app.invoke("What is my name?", "thread-1"))
+print("thread-2:", app.invoke("What is my name?", "thread-2"))
+print("messages saved in thread-1:", len(app.cp.store["thread-1"]["messages"]))`,p:`# pip install langgraph langchain-anthropic
+from langchain_anthropic import ChatAnthropic
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import StateGraph, MessagesState, START, END
+
+model = ChatAnthropic(model="claude-sonnet-5-5")
+
+def chat(state: MessagesState):
+    return {"messages": [model.invoke(state["messages"])]}
+
+g = StateGraph(MessagesState)
+g.add_node("chat", chat)
+g.add_edge(START, "chat")
+g.add_edge("chat", END)
+app = g.compile(checkpointer=InMemorySaver())
+
+cfg = {"configurable": {"thread_id": "srini-1"}}
+app.invoke({"messages": [{"role": "user", "content": "Hi, I'm Srini"}]}, cfg)
+out = app.invoke({"messages": [{"role": "user", "content": "What is my name?"}]}, cfg)
+print(out["messages"][-1].content)      # remembers, because same thread_id`},
+{g:"04 · LangChain · LangGraph · LangSmith",t:"LangSmith: tracing & evaluation",e:"LangSmith records every step of your LLM app as a trace (a tree of runs with inputs, outputs and timing) so you can debug it, and it runs evaluations: a dataset of test cases, your app as a target function, and evaluator functions that score each output. Below we build a mini @traceable and a mini evaluation loop to show what is being recorded.",tip:"Make one of the target answers wrong on purpose and watch the experiment score drop.",r:"Trace = what happened. Dataset + evaluator = was it good?",m:"Turn on tracing with environment variables; wrap your own functions with @traceable.",c:`import time, functools
+
+RUNS = []          # what LangSmith would store as a trace tree
+_depth = [0]
+
+def traceable(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        run = {"name": fn.__name__, "depth": _depth[0]}
+        RUNS.append(run)
+        _depth[0] += 1
+        t0 = time.perf_counter()
+        try:
+            run["output"] = fn(*args, **kwargs)
+            return run["output"]
+        finally:
+            _depth[0] -= 1
+            run["ms"] = round((time.perf_counter() - t0) * 1000, 2)
+    return wrapper
+
+@traceable
+def retrieve(q):
+    return ["doc about " + q]
+
+@traceable
+def generate(q, docs):
+    return f"Answer to {q!r} using {len(docs)} doc(s)"
+
+@traceable
+def pipeline(q):
+    return generate(q, retrieve(q))
+
+pipeline("kv cache")
+for r in RUNS:
+    print("  " * r["depth"] + f"{r['name']}  ({r['ms']} ms)  ->  {r['output']}")
+
+# Evaluation = dataset + target function + evaluator
+dataset = [("2+2", "4"), ("capital of France", "paris"), ("3*3", "9")]
+def target(q):
+    return {"2+2": "4", "capital of France": "Paris", "3*3": "6"}[q]
+def correct(output, reference):
+    return output.lower() == reference
+
+scores = [correct(target(q), ref) for q, ref in dataset]
+print("experiment score:", sum(scores), "/", len(scores))`,p:`# pip install langsmith
+# export LANGSMITH_TRACING=true
+# export LANGSMITH_API_KEY=...
+from langsmith import Client, traceable, evaluate
+
+@traceable
+def target_fn(inputs: dict) -> dict:
+    # call your real chain/agent here
+    return {"answer": "4" if inputs["q"] == "2+2" else "unknown"}
+
+client = Client()
+ds = client.create_dataset("math-demo")
+client.create_examples(dataset_id=ds.id, examples=[
+    {"inputs": {"q": "2+2"}, "outputs": {"answer": "4"}},
+    {"inputs": {"q": "3*3"}, "outputs": {"answer": "9"}},
+])
+
+def correct(outputs: dict, reference_outputs: dict) -> bool:
+    return outputs["answer"] == reference_outputs["answer"]
+
+evaluate(target_fn, data="math-demo", evaluators=[correct], experiment_prefix="v1")`},
+/* ---------------- 05 Claude Code ---------------- */
+{g:"05 · Claude Code",t:"Claude Code: the agent loop (read, edit, run)",e:"Claude Code is an agent that works in your terminal on your real project. It repeats one loop: look at the task, pick a tool (Read a file, Edit it, run a Bash command), see the result, decide the next step, and stop when the work is done. Here a scripted 'Claude' fixes a failing test using exactly that loop on a tiny in-memory project.",tip:"Break the file differently (for example return a * b) and extend fake_claude so it can fix that too.",r:"Claude Code = model + tools (Read, Edit, Bash, ...) + a loop that feeds results back.",m:"Give it a way to check its own work (tests); the loop is only as good as its feedback.",c:`# A fake project: path -> file contents
+files = {"calc.py": """def add(a, b):
+    return a - b
+"""}
+
+def run_tests():
+    ns = {}
+    exec(files["calc.py"], ns)
+    return "PASS" if ns["add"](2, 3) == 5 else "FAIL: add(2, 3) != 5"
+
+def read(path):
+    return files[path]
+
+def edit(path, old, new):
+    files[path] = files[path].replace(old, new)
+    return "edited " + path
+
+TOOLS = {"Read": read, "Edit": edit, "Bash": lambda cmd: run_tests()}
+
+def fake_claude(history):
+    """Stand-in for the model: picks the next action from what it has seen."""
+    last = str(history[-1])
+    if len(history) == 1:        return ("Bash", ("pytest",))
+    if last.startswith("FAIL"):  return ("Read", ("calc.py",))
+    if "a - b" in last:          return ("Edit", ("calc.py", "a - b", "a + b"))
+    if last.startswith("edited"):return ("Bash", ("pytest",))
+    return ("DONE", ())
+
+history = ["Fix the failing test in calc.py"]
+for step in range(1, 8):
+    action, args = fake_claude(history)
+    if action == "DONE":
+        print("Claude: tests pass, task complete.")
+        break
+    obs = TOOLS[action](*args)
+    print(f"step {step}: {action}{args} -> {str(obs).strip()[:40]!r}")
+    history.append(obs)`,p:`# Install (native installer or npm), then start in your project folder
+npm install -g @anthropic-ai/claude-code
+
+cd my-project
+claude                                   # interactive session
+> fix the failing test in calc.py        # Claude reads, edits and runs tests in a loop
+
+claude -p "explain what this repo does"  # one-shot, non-interactive`},
+{g:"05 · Claude Code",t:"Claude Code memory: CLAUDE.md",e:"CLAUDE.md is a plain markdown file Claude Code reads at the start of every session, so you do not repeat yourself: build and test commands, code style, project rules. Memory is layered: your personal file in ~/.claude/ plus the project file, and a file can pull in other files with @path imports. This lesson loads and merges them the way Claude Code does.",tip:"Add a new @import inside docs/naming.md and watch it get inlined too.",r:"CLAUDE.md = instructions that load every session; keep it short and specific.",m:"Everything in memory costs tokens every time, so only keep what you would repeat anyway.",c:`import re
+
+FILES = {
+    "~/.claude/CLAUDE.md": """# Personal preferences
+- Explain changes briefly.
+""",
+    "./CLAUDE.md": """# Project: billing-api
+- Run tests with: pytest -q
+@docs/style.md
+""",
+    "docs/style.md": """# Style
+- Use type hints. Max line length 100.
+@docs/naming.md
+""",
+    "docs/naming.md": """# Naming
+- snake_case for functions.
+""",
+}
+
+def load(path, depth=0, seen=None):
+    seen = seen if seen is not None else set()
+    if path in seen or depth > 5 or path not in FILES:     # guard against loops
+        return ""
+    seen.add(path)
+    def inline(m):
+        return load(m.group(1), depth + 1, seen) or m.group(0)
+    return re.sub(r"@([A-Za-z0-9_./-]+[.]md)", inline, FILES[path])
+
+order = ["~/.claude/CLAUDE.md", "./CLAUDE.md"]      # personal first, then project
+memory = chr(10).join(load(p) for p in order)
+print(memory)
+print("-" * 30)
+print("characters:", len(memory), "| roughly", len(memory) // 4, "tokens loaded every session")`,p:`# File: CLAUDE.md   (project root; loaded at the start of every session)
+# Personal version lives at ~/.claude/CLAUDE.md
+
+## Commands
+- Test: pytest -q
+- Lint: ruff check .
+
+## Conventions
+- Type hints everywhere; see @docs/style.md
+- Never edit files under migrations/ by hand.
+
+# Handy commands inside Claude Code
+# /init     generate a starter CLAUDE.md from your repo
+# /memory   open and edit your memory files`},
+{g:"05 · Claude Code",t:"Claude Code skills: SKILL.md",e:"A skill is a folder with a SKILL.md file: a short name and description at the top, instructions below. Claude only keeps the name and description in context (cheap). When your request matches a description, it loads the full instructions (progressive disclosure). That is why you can install many skills without bloating every conversation.",tip:"Reword a description so it no longer matches 'review this PR' and see the skill stop loading.",r:"Skill = description (always loaded) + body (loaded only when relevant).",m:"Write the description as 'what it does + when to use it'; that is what triggers it.",c:`PR_MD = """---
+name: pr-review
+description: Review a pull request (PR) for bugs, missing tests and style. Use when asked to review code.
+---
+# PR review steps
+1. Read the diff.
+2. List bugs, then missing tests, then style nits.
+3. End with a one-line verdict.
+"""
+SQL_MD = """---
+name: sql-helper
+description: Write and explain SQL queries for databases and tables.
+---
+# SQL steps
+1. Ask which tables exist.
+2. Write the query, then explain each clause.
+"""
+
+def parse(md):
+    _, front, body = md.split("---", 2)
+    meta = {}
+    for line in front.strip().splitlines():
+        k, v = line.split(":", 1)
+        meta[k.strip()] = v.strip()
+    return meta, body.strip()
+
+skills = [parse(PR_MD), parse(SQL_MD)]
+
+print("ALWAYS IN CONTEXT (name + description only):")
+for meta, body in skills:
+    print(f"- {meta['name']}: {meta['description']}")
+
+STOP = {"the", "a", "is", "of", "for", "and", "to", "you", "can", "this", "use", "when", "asked", "what"}
+def words(t):
+    return {w.strip(".,?()").lower() for w in t.split()} - STOP
+
+def pick(request):
+    best = max(skills, key=lambda s: len(words(request) & words(s[0]["description"])))
+    overlap = len(words(request) & words(best[0]["description"]))
+    return best if overlap >= 2 else None
+
+print()
+for req in ["Can you review this PR for bugs?", "What is the capital of France?"]:
+    s = pick(req)
+    if s:
+        print(f"{req!r} -> loads skill '{s[0]['name']}' (+{len(s[1]) // 4} tokens)")
+    else:
+        print(f"{req!r} -> no skill loaded")`,p:`# File: .claude/skills/pr-review/SKILL.md
+# (personal skills go in ~/.claude/skills/pr-review/SKILL.md)
+---
+name: pr-review
+description: Review a pull request for bugs, missing tests and style. Use when the user asks to review code or a PR.
+allowed-tools: Read, Grep, Bash(git diff:*)
+---
+# PR review steps
+1. Run git diff against the base branch and read it.
+2. List bugs, then missing tests, then style nits.
+3. End with a one-line verdict.
+
+# Extra files next to SKILL.md (scripts/, reference.md) are read only when needed.`},
+{g:"05 · Claude Code",t:"Claude Code hooks: guardrails and automation",e:"Hooks are your own commands that Claude Code runs automatically at fixed moments: before a tool runs (PreToolUse), after it runs (PostToolUse), when you submit a prompt, when a session starts or ends. A hook receives the event as JSON on stdin. A PreToolUse hook that exits with code 2 blocks the action and shows its message to Claude. Unlike instructions in CLAUDE.md, hooks are deterministic: they always run.",tip:"Add a hook that blocks any Bash command containing 'sudo'.",r:"Hooks = event + matcher + command. Exit code 2 from PreToolUse = block.",m:"Use hooks for rules that must never be skipped (formatting, blocking secrets, logging).",c:`import json, re
+
+def block_rm(event):
+    """A PreToolUse hook: gets the event, exit code 2 means block."""
+    cmd = event.get("tool_input", {}).get("command", "")
+    if re.search(r"rm +-rf", cmd):
+        return 2, "Blocked: rm -rf is not allowed"
+    return 0, ""
+
+def run_formatter(event):
+    return 0, "formatted " + event["tool_input"]["file_path"]
+
+HOOKS = {
+    "PreToolUse":  [("Bash", block_rm)],
+    "PostToolUse": [("Edit|Write", run_formatter)],
+}
+
+def fire(event_name, tool, tool_input):
+    event = {"hook_event_name": event_name, "tool_name": tool, "tool_input": tool_input}
+    payload = json.dumps(event)                    # what a real hook reads on stdin
+    for matcher, hook in HOOKS.get(event_name, []):
+        if re.fullmatch(matcher, tool):
+            code, msg = hook(json.loads(payload))
+            print(f"{event_name}:{tool} -> exit {code} {msg}")
+            if code == 2:
+                return "BLOCKED"
+    return "ALLOWED"
+
+print(fire("PreToolUse", "Bash", {"command": "ls -la"}))
+print(fire("PreToolUse", "Bash", {"command": "rm -rf /tmp/data"}))
+print(fire("PostToolUse", "Edit", {"file_path": "app.py"}))`,p:`# File: .claude/settings.json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "python3 .claude/hooks/block_rm.py" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "ruff format ." }] }
+    ]
+  }
+}
+
+# File: .claude/hooks/block_rm.py
+import json, sys
+data = json.load(sys.stdin)
+cmd = data.get("tool_input", {}).get("command", "")
+if "rm -rf" in cmd:
+    print("Blocked: rm -rf is not allowed", file=sys.stderr)
+    sys.exit(2)          # 2 = block and tell Claude why
+sys.exit(0)`},
+{g:"05 · Claude Code",t:"Claude Code slash commands & subagents",e:"A custom slash command is a markdown file in .claude/commands/ : typing /fix-issue 123 sends its text to Claude with $ARGUMENTS replaced by 123. A subagent is a specialist defined in .claude/agents/ with its own prompt, its own tool list and its own context window; Claude hands it a job and gets back only a summary, which keeps your main conversation clean.",tip:"Create a second command such as /explain and expand it with a different argument.",r:"Command = reusable prompt. Subagent = specialist with its own context and tools.",m:"Restrict a subagent's tools (for example read-only) so it can only do its one job.",c:`COMMAND_MD = """---
+description: Fix a GitHub issue
+argument-hint: [issue-number]
+---
+Fix GitHub issue $ARGUMENTS. Read the issue, write a failing test, then fix it.
+"""
+AGENT_MD = """---
+name: code-reviewer
+description: Expert code reviewer. Use proactively after code changes.
+tools: Read, Grep, Glob
+model: sonnet
+---
+You are a senior reviewer. List bugs first, then style issues.
+"""
+
+def parse(md):
+    _, front, body = md.split("---", 2)
+    meta = {}
+    for line in front.strip().splitlines():
+        k, v = line.split(":", 1)
+        meta[k.strip()] = v.strip()
+    return meta, body.strip()
+
+meta, body = parse(COMMAND_MD)
+typed = "/fix-issue 123"
+name, _, arg = typed[1:].partition(" ")
+print("command   :", name, "|", meta["description"])
+print("expanded  :", body.replace("$ARGUMENTS", arg))
+print()
+agent, instructions = parse(AGENT_MD)
+print("subagent  :", agent["name"], "| tools:", agent["tools"], "| model:", agent["model"])
+print("own prompt:", instructions)
+print("It works in its own context window and returns only a summary.")`,p:`# File: .claude/commands/fix-issue.md        (use it with:  /fix-issue 123)
+---
+description: Fix a GitHub issue
+argument-hint: [issue-number]
+---
+Fix GitHub issue $ARGUMENTS. Read the issue, write a failing test, then fix it.
+
+# File: .claude/agents/code-reviewer.md       (manage with:  /agents)
+---
+name: code-reviewer
+description: Expert code reviewer. Use proactively after code changes.
+tools: Read, Grep, Glob
+model: sonnet
+---
+You are a senior reviewer. List bugs first, then style issues.
+
+# In a session:  > use the code-reviewer subagent on my last change`},
+{g:"05 · Claude Code",t:"Claude Code + MCP: connecting external tools",e:"MCP (Model Context Protocol) is a standard way to plug tools and data into Claude. An MCP server advertises its tools (tools/list) and runs them on request (tools/call); messages are small JSON-RPC 2.0 objects. Claude Code is the client: it discovers the tools at start-up and then calls them like built-in ones. Here is a mini server and client talking in the same message format.",tip:"Add a second tool (such as multiply) to SERVER_TOOLS and list again.",r:"MCP server = tools/list + tools/call over JSON-RPC. Claude Code is the client.",m:"Only add MCP servers you trust; their tool descriptions and results go into Claude's context.",c:`import json
+
+def add(a, b):
+    return a + b
+
+SERVER_TOOLS = {
+    "add": {
+        "fn": add,
+        "description": "Add two numbers",
+        "inputSchema": {"type": "object",
+                        "properties": {"a": {"type": "number"}, "b": {"type": "number"}},
+                        "required": ["a", "b"]},
+    },
+}
+
+def handle(req):
+    """The server side: answer one JSON-RPC request."""
+    m = req["method"]
+    if m == "tools/list":
+        result = {"tools": [{"name": n, "description": t["description"],
+                             "inputSchema": t["inputSchema"]} for n, t in SERVER_TOOLS.items()]}
+    elif m == "tools/call":
+        p = req["params"]
+        out = SERVER_TOOLS[p["name"]]["fn"](**p["arguments"])
+        result = {"content": [{"type": "text", "text": str(out)}]}
+    else:
+        return {"jsonrpc": "2.0", "id": req["id"],
+                "error": {"code": -32601, "message": "Method not found"}}
+    return {"jsonrpc": "2.0", "id": req["id"], "result": result}
+
+# The client side (Claude Code): discover tools, then call one
+r1 = handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+print("discovered:", [t["name"] for t in r1["result"]["tools"]])
+r2 = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+             "params": {"name": "add", "arguments": {"a": 2, "b": 40}}})
+print(json.dumps(r2))`,p:`# 1) A real MCP server (pip install mcp)  -> server.py
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("calc")
+
+@mcp.tool()
+def add(a: int, b: int) -> int:
+    """Add two numbers."""
+    return a + b
+
+if __name__ == "__main__":
+    mcp.run()
+
+# 2) Register it with Claude Code
+#    claude mcp add calc -- python server.py
+#    (or commit a project file named .mcp.json:)
+# { "mcpServers": { "calc": { "command": "python", "args": ["server.py"] } } }
+
+# 3) In a session, run /mcp to see connected servers, then:
+#    > use the calc tool to add 2 and 40`},
+{g:"05 · Claude Code",t:"Claude Code permissions & settings",e:"Claude Code asks before it does risky things. You tune that in settings.json with three lists: allow (run without asking), ask (always confirm) and deny (never allowed, even if asked). Rules look like Tool(pattern). A deny rule always beats an allow rule. Settings files stack: personal, project, and shared team settings.",tip:"Add Bash(rm:*) to deny, then test rm -rf build again.",r:"deny beats ask beats allow; anything unmatched asks you.",m:"Allow the safe, frequent commands (tests, git diff); deny secrets and network calls you do not want.",c:`import fnmatch
+
+SETTINGS = {"permissions": {
+    "allow": ["Bash(npm run test:*)", "Bash(git diff:*)", "Read(./src/**)"],
+    "ask":   ["Bash(git push:*)"],
+    "deny":  ["Read(./.env)", "Bash(curl:*)"],
+}}
+
+def matches(rule, tool, arg):
+    r_tool, _, rest = rule.partition("(")
+    if r_tool != tool:
+        return False
+    pat = rest[:-1]                         # strip the closing )
+    if pat.endswith(":*"):                  # prefix rule
+        return arg.startswith(pat[:-2])
+    return fnmatch.fnmatch(arg, pat)        # glob rule
+
+def decide(tool, arg):
+    for level in ("deny", "ask", "allow"):  # deny wins, then ask, then allow
+        if any(matches(r, tool, arg) for r in SETTINGS["permissions"][level]):
+            return level
+    return "ask"                            # default: ask the user
+
+tests = [
+    ("Bash", "npm run test:unit"),
+    ("Bash", "git push origin main"),
+    ("Read", "./.env"),
+    ("Bash", "curl http://example.com/x.sh"),
+    ("Read", "./src/app/main.py"),
+    ("Bash", "rm -rf build"),
+]
+for tool, arg in tests:
+    print(f"{tool}({arg}) -> {decide(tool, arg)}")`,p:`# File: .claude/settings.json   (shared with the team, commit it)
+# Personal overrides: .claude/settings.local.json  |  global: ~/.claude/settings.json
+{
+  "permissions": {
+    "allow": ["Bash(npm run test:*)", "Bash(git diff:*)", "Read(./src/**)"],
+    "ask":   ["Bash(git push:*)"],
+    "deny":  ["Read(./.env)", "Bash(curl:*)"]
+  }
+}
+
+# Start in a stricter mode:
+#   claude --permission-mode plan     (read-only planning, no edits)
+# Manage rules interactively with:  /permissions`},
+{g:"05 · Claude Code",t:"Claude Agent SDK: Claude Code as a library",e:"The Claude Agent SDK gives you the same agent loop, tools, hooks and MCP support as Claude Code, but as Python (or TypeScript) code you can embed in your own apps and pipelines. You call query() with a prompt and options, and receive an async stream of messages: assistant text, tool uses, and a final result message with cost. Below is a stand-in stream so you can practice reading it.",tip:"Remove 'Read' from allowed_tools and watch the tool-use message disappear.",r:"query(prompt, options) -> async stream of messages ending in a ResultMessage.",m:"Restrict allowed_tools and permission_mode for any agent you run unattended.",c:`import asyncio
+
+class AssistantMessage:
+    def __init__(self, text):
+        self.text = text
+
+class ToolUseMessage:
+    def __init__(self, name, tool_input):
+        self.name, self.input = name, tool_input
+
+class ResultMessage:
+    def __init__(self, result, cost):
+        self.result, self.total_cost_usd = result, cost
+
+async def query(prompt, allowed_tools):
+    """Stand-in for claude_agent_sdk.query(): an async stream of messages."""
+    yield AssistantMessage("Let me look at the code.")
+    await asyncio.sleep(0)
+    if "Read" in allowed_tools:
+        yield ToolUseMessage("Read", {"file_path": "app.py"})
+    yield AssistantMessage("Found 1 bug on line 3.")
+    yield ResultMessage("1 bug: off-by-one in loop", 0.0123)
+
+async def main():
+    async for msg in query("Review app.py", allowed_tools=["Read", "Grep"]):
+        kind = type(msg).__name__
+        if isinstance(msg, AssistantMessage):
+            print(kind, "->", msg.text)
+        elif isinstance(msg, ToolUseMessage):
+            print(kind, "->", msg.name, msg.input)
+        else:
+            print(kind, "->", msg.result, f"(cost: {msg.total_cost_usd} USD)")
+
+await main()`,p:`# pip install claude-agent-sdk   (needs ANTHROPIC_API_KEY)
+import asyncio
+from claude_agent_sdk import (query, ClaudeAgentOptions, HookMatcher,
+                              tool, create_sdk_mcp_server)
+
+# A custom tool the agent can call
+@tool("greet", "Greet a user", {"name": str})
+async def greet(args):
+    return {"content": [{"type": "text", "text": "Hello, " + args["name"]}]}
+
+server = create_sdk_mcp_server(name="tools", version="1.0.0", tools=[greet])
+
+# A hook that denies dangerous shell commands
+async def block_rm(input_data, tool_use_id, context):
+    cmd = input_data["tool_input"].get("command", "")
+    if "rm -rf" in cmd:
+        return {"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": "rm -rf is not allowed"}}
+    return {}
+
+options = ClaudeAgentOptions(
+    system_prompt="You are a careful code reviewer.",
+    allowed_tools=["Read", "Grep", "Bash", "mcp__tools__greet"],
+    mcp_servers={"tools": server},
+    hooks={"PreToolUse": [HookMatcher(matcher="Bash", hooks=[block_rm])]},
+    max_turns=5,
+)
+
+async def main():
+    async for message in query(prompt="Review app.py and greet Srini", options=options):
+        print(message)
+
+asyncio.run(main())`},
+{g:"05 · Claude Code",t:"Claude API: tool use (function calling) loop",e:"Underneath Claude Code is the Messages API. With tool use you describe tools with a JSON schema; Claude replies with stop_reason 'tool_use' and a tool_use block holding the name and arguments. You run the function yourself, send back a tool_result block with the same id, and call the API again until stop_reason is 'end_turn'. The scripted replies below show the exact message shapes.",tip:"Print messages at the end to see how the conversation grows with each tool round-trip.",r:"tool_use block -> you run it -> tool_result block -> call again.",m:"The model never runs your code; your program does, so you stay in control.",c:`import json
+
+# Scripted replies, shaped like real API responses
+SCRIPT = iter([
+    {"stop_reason": "tool_use", "content": [
+        {"type": "text", "text": "I'll check the weather."},
+        {"type": "tool_use", "id": "toolu_01", "name": "get_weather",
+         "input": {"city": "Dallas"}}]},
+    {"stop_reason": "end_turn", "content": [
+        {"type": "text", "text": "It is 72F and sunny in Dallas."}]},
+])
+
+def fake_create(**kwargs):            # stands in for client.messages.create(...)
+    return next(SCRIPT)
+
+def get_weather(city):
+    return {"city": city, "temp_f": 72, "sky": "sunny"}
+
+TOOLS = {"get_weather": get_weather}
+
+messages = [{"role": "user", "content": "Weather in Dallas?"}]
+while True:
+    resp = fake_create(model="claude-sonnet-5-5", max_tokens=500, messages=messages)
+    messages.append({"role": "assistant", "content": resp["content"]})
+    if resp["stop_reason"] != "tool_use":
+        print("FINAL:", resp["content"][0]["text"])
+        break
+    results = []
+    for block in resp["content"]:
+        if block["type"] == "tool_use":
+            out = TOOLS[block["name"]](**block["input"])
+            print("tool call:", block["name"], block["input"], "->", out)
+            results.append({"type": "tool_result", "tool_use_id": block["id"],
+                            "content": json.dumps(out)})
+    messages.append({"role": "user", "content": results})
+
+print("messages in history:", len(messages))`,p:`# pip install anthropic   (needs ANTHROPIC_API_KEY)
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+tools = [{
+    "name": "get_weather",
+    "description": "Get current weather for a city",
+    "input_schema": {"type": "object",
+                     "properties": {"city": {"type": "string"}},
+                     "required": ["city"]},
+}]
+
+def get_weather(city):
+    return {"city": city, "temp_f": 72, "sky": "sunny"}
+
+messages = [{"role": "user", "content": "Weather in Dallas?"}]
+while True:
+    resp = client.messages.create(model="claude-sonnet-5-5", max_tokens=1024,
+                                  tools=tools, messages=messages)
+    messages.append({"role": "assistant", "content": resp.content})
+    if resp.stop_reason != "tool_use":
+        break
+    results = [{"type": "tool_result", "tool_use_id": b.id,
+                "content": json.dumps(get_weather(**b.input))}
+               for b in resp.content if b.type == "tool_use"]
+    messages.append({"role": "user", "content": results})
+
+print(resp.content[0].text)
+
+# Bonus: cache a long, reused system prompt to cut cost and latency
+# system=[{"type": "text", "text": LONG_TEXT, "cache_control": {"type": "ephemeral"}}]`},
+{g:"05 · Claude Code",t:"Claude Code headless mode & CI",e:"With -p (print mode) Claude Code runs once without a chat window, which makes it scriptable: pipe in a prompt, get text or JSON out, and use the exit status in CI. Add --output-format json for machine-readable results (answer, cost, turns), --allowedTools to limit what it may do, and --max-turns to cap the work. A GitHub Action can run the same thing on every pull request.",tip:"Lower the budget in ci_gate to 0.01 and watch the CI step fail.",r:"claude -p = scriptable Claude. JSON output + exit code = CI-friendly.",m:"In CI always limit tools, turns and cost; there is no human to approve prompts.",c:`import json, shlex
+
+def build_cmd(prompt, tools, max_turns=3):
+    parts = ["claude", "-p", prompt, "--output-format", "json",
+             "--allowedTools", ",".join(tools), "--max-turns", str(max_turns)]
+    return " ".join(shlex.quote(p) for p in parts)
+
+print(build_cmd("Summarize the failing tests", ["Read", "Grep", "Bash(pytest:*)"]))
+
+# What the command prints (simplified sample)
+sample = '{"type":"result","subtype":"success","is_error":false,"result":"2 tests fail: test_add, test_sub","total_cost_usd":0.0214,"num_turns":3,"session_id":"abc123"}'
+res = json.loads(sample)
+
+def ci_gate(res, budget=0.05):
+    if res["is_error"]:
+        return 1, "agent errored"
+    if res["total_cost_usd"] > budget:
+        return 1, "over budget"
+    return 0, "ok"
+
+code, why = ci_gate(res)
+print("result :", res["result"])
+print("cost   : $", res["total_cost_usd"], "| turns:", res["num_turns"])
+print("CI exit:", code, why)`,p:`# Shell: one-shot, scriptable runs
+claude -p "Summarize the failing tests" \\
+  --output-format json \\
+  --allowedTools "Read,Grep,Bash(pytest:*)" \\
+  --max-turns 3
+
+git diff main | claude -p "Review this diff for bugs"      # pipe input in
+
+# File: .github/workflows/claude-review.yml
+name: Claude review
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Review this PR for bugs and missing tests"
+          claude_args: "--max-turns 5"`}
 ];
 let current=0, pyodide=null, loading=null;
 const $=id=>document.getElementById(id);
