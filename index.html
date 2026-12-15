@@ -19,8 +19,15 @@ aside{align-self:start;position:sticky;top:135px;max-height:calc(100vh - 155px);
 main{min-width:0}.hero{padding:22px 24px;border-radius:20px;background:linear-gradient(120deg,#163b58,#30245e);border:1px solid #45608b;margin-bottom:18px;position:relative;overflow:hidden}.hero:after{content:"AI";position:absolute;right:28px;top:-30px;font-size:150px;font-weight:900;color:#ffffff0b}.hero h2{font-size:clamp(24px,3vw,36px);margin:4px 0}.hero p{max-width:720px;color:#d4e4f7;margin:6px 0}.tag{display:inline-block;color:#07172a;background:var(--cyan);font-size:10px;font-weight:900;letter-spacing:1px;border-radius:20px;padding:4px 9px;text-transform:uppercase}
 .card{background:linear-gradient(145deg,#11213a,#0d1a30);border:1px solid var(--line);border-radius:17px;padding:21px;margin:15px 0}.card h3{margin:0 0 9px;font-size:17px}.explain{color:#d9e5f5}.note{border-left:3px solid var(--yellow);padding:9px 13px;background:#2b2a24;border-radius:0 9px 9px 0;color:#f5e7bb;margin-top:12px;font-size:13px}
 .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.code-head span{font-size:12px;color:var(--muted)}
-textarea#code{width:100%;min-height:220px;resize:vertical;white-space:pre;overflow:auto;background:#050d19;border:1px solid #243b59;border-radius:12px;padding:15px;color:#bce7d4;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;outline:none}
+.codewrap{position:relative}
+pre#hl{position:absolute;inset:0;margin:0;overflow:hidden;white-space:pre;pointer-events:none;background:#050d19;border:1px solid #243b59;border-radius:12px;padding:15px;color:#bce7d4;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;box-sizing:border-box}
+pre#hl .comment{color:#c4b5fd;font-style:italic}pre#hl .tk-kw{color:#35e0df}pre#hl .tk-str{color:#ffd66b}pre#hl .tk-num{color:#ffb26b}
+textarea#code{display:block;position:relative;z-index:1;width:100%;min-height:220px;resize:vertical;white-space:pre;overflow:auto;background:transparent;border:1px solid #243b59;border-radius:12px;padding:15px;color:transparent;caret-color:#bce7d4;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;outline:none;box-sizing:border-box}
+textarea#code::selection{background:rgba(111,211,255,.35);color:transparent}
 textarea#code:focus{border-color:var(--cyan)}
+.code-legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 12px;font-size:11px;color:var(--muted)}.code-legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:8px;height:8px;border-radius:50%;display:inline-block}
+.elsewhere{margin-top:14px;padding:12px 14px;border:1px dashed #3a5678;border-radius:12px;background:#0b1830;font-size:13px;color:#cfe0f5}.elsewhere b{color:var(--cyan)}.elsewhere.alert{border-color:var(--yellow);background:#2b2a24}.elsewhere.alert b{color:var(--yellow)}
+.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px;align-items:center}a.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:10px 15px;font-weight:750;font-size:14px;background:#203653;color:#e7f2ff;border:1px solid #3a5678}a.btn.colab{background:linear-gradient(100deg,#f9ab00,#ffd36b);color:#2a1d00;border:0}a.btn.vsc{background:linear-gradient(100deg,#3aa0ff,#7cc8ff);color:#04203a;border:0}
 pre{margin:0;white-space:pre-wrap;overflow:auto;background:#050d19;border:1px solid #243b59;border-radius:12px;padding:15px;color:#e6c8ff;font:13px/1.6 ui-monospace,monospace}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:750}.primary{background:linear-gradient(100deg,var(--cyan),#76f0c4);color:#06202a}.secondary{background:#203653;color:#e7f2ff;border:1px solid #3a5678}.run{background:linear-gradient(100deg,#a78bfa,#6d8cff);color:#10102a}button:disabled{opacity:.5;cursor:wait}
 .output{background:#06101e;border:1px dashed #36516f;border-radius:11px;padding:13px;margin-top:6px;min-height:55px;color:#b5f5d1;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow:auto}.output-label{font-size:10px;letter-spacing:1.3px;color:var(--cyan);font-weight:800;margin:13px 0 5px;text-transform:uppercase}
@@ -33,8 +40,8 @@ pre{margin:0;white-space:pre-wrap;overflow:auto;background:#050d19;border:1px so
 <div class="layout"><aside><input class="search" id="search" placeholder="Find a topic…"><div id="nav"></div></aside>
 <main><section class="hero"><span class="tag" id="gtag">Classroom</span><h2 id="title"></h2><p id="subtitle"></p></section>
 <section class="card"><h3>🎯 What this concept is about</h3><div class="explain" id="explanation"></div><div class="note" id="tip"></div></section>
-<section class="card"><div class="code-head"><h3>⌨️ Runnable example (editable)</h3><span>Edit the code, then run it</span></div><textarea id="code" spellcheck="false"></textarea><div class="actions"><button class="run" id="run">▶ Run this code</button><button class="secondary" id="reset">↺ Restore example</button><span class="runner-status" id="status">Python loads on first run (NumPy / scikit-learn load only when imported)</span></div><div class="output-label">Live output</div><div class="output" id="output">Press “Run this code”.</div></section>
-<section class="card lib" id="libCard"><h3>🔧 Same idea with the real library <span class="small" style="margin:0">(reference — run in Colab / local, not in browser)</span></h3><pre id="lib"></pre></section>
+<section class="card"><div class="code-head"><h3>⌨️ Runnable example (editable)</h3><span>Edit the code, then run it</span></div><div class="code-legend"><span><i class="swatch" style="background:#c4b5fd"></i>comments (explain the code)</span><span><i class="swatch" style="background:#35e0df"></i>keywords</span><span><i class="swatch" style="background:#ffd66b"></i>text</span><span><i class="swatch" style="background:#ffb26b"></i>numbers</span></div><div class="codewrap"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false"></textarea></div><div class="actions"><button class="run" id="run">▶ Run this code</button><button class="secondary" id="reset">↺ Restore example</button><button class="secondary" id="copy">📋 Copy code</button><span class="runner-status" id="status">Python loads on first run (NumPy / scikit-learn load only when imported)</span></div><div class="output-label">Live output</div><div class="output" id="output">Press “Run this code”.</div><div class="elsewhere" id="elsewhere"><div id="elsewhereMsg"></div><div class="links"><a class="btn colab" id="colab" target="_blank" rel="noopener">☁️ Open in Google Colab</a><button class="secondary" id="copy2">📋 Copy code</button><a class="btn vsc" id="vsc" target="_blank" rel="noopener">💻 Open in VS Code (web)</a></div></div></section>
+<section class="card lib" id="libCard"><h3>🔧 Same idea with the real library <span class="small" style="margin:0">(reference — run in Colab / local, not in browser)</span></h3><pre id="lib"></pre><div class="links"><button class="secondary" id="copyLib">📋 Copy code</button><a class="btn colab" id="colab2" target="_blank" rel="noopener">☁️ Open in Google Colab</a><a class="btn vsc" id="vsc2" target="_blank" rel="noopener">💻 Open in VS Code (web)</a></div></section>
 <section class="card"><h3>🧠 Remember this</h3><div class="explain" id="remember"></div></section>
 <div class="navrow"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next lesson →</button></div><p class="small">Code runs in your browser via Pyodide (Python → WebAssembly); the first run needs internet and the first import of NumPy/scikit-learn/pandas takes a few seconds. PyTorch, TensorFlow and Hugging Face can't run in the browser, so deep-learning and LLM lessons are built from scratch with NumPy — which is the best way to understand them — with the real-library equivalent shown below each example. The LangChain / LangGraph / LangSmith and Claude Code lessons work the same way: each runs a small pure-Python version of the idea so you can see how it works, and shows the real library, CLI or config file to use on your own machine (they need API keys, so they can't run in the browser).</p>
 </main></div>
@@ -43,52 +50,67 @@ const lessons = [
 /* ---------------- 01 ML ---------------- */
 {g:"01 · Machine learning",t:"What is machine learning?",e:"Traditional programming: you write the rules. Machine learning: you give examples (data + answers) and the computer finds the rules (a model). Here the 'rule' is a line y = w·x + b that is learned from five examples instead of being typed in.",tip:"Change the numbers in y and watch the learned w and b change.",r:"ML = learn a function from data, then use it to predict on new data.",m:"Data + answers → training → model → predictions on new data.",c:`# Learn the rule y = 2x + 1 from examples
 import numpy as np
+# Inputs (features) and the known answers (labels)
 x = np.array([1, 2, 3, 4, 5])
 y = np.array([3, 5, 7, 9, 11])      # the "answers"
 
+# 'Training': find the line y = w*x + b that fits the examples best (least squares)
 w, b = np.polyfit(x, y, 1)          # training: find best-fit line
 print(f"learned w={w:.2f}, b={b:.2f}")
+# Use the learned rule on a brand-new input
 print("prediction for x=10:", round(w * 10 + b, 2))`},
 {g:"01 · Machine learning",t:"Train / test split",e:"A model must be judged on data it has never seen. We split data: the training set is used to learn, the test set is held back to measure how well the model generalizes.",tip:"stratify=y keeps the class proportions equal in both splits. random_state makes the split repeatable.",r:"Never evaluate a model on the data it trained on.",m:"Typical split: 70–80% train, 20–30% test.",c:`from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 
+# X = measurements (features), y = flower species (labels)
 X, y = load_iris(return_X_y=True)
+# Hold back 20% of the data for testing; stratify keeps class ratios equal
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y)
 
+# Rows = samples, columns = features
 print("all data :", X.shape)
 print("train    :", X_train.shape)
 print("test     :", X_test.shape)`},
 {g:"01 · Machine learning",t:"Features & labels with pandas",e:"Features (X) are the input columns; the label (y) is what we want to predict. Pandas DataFrames are the standard way to hold tabular data before it goes into a model.",tip:"Rule of thumb: X is a 2-D table, y is a 1-D column.",r:"Features = inputs. Label/target = the answer to predict.",m:"Look at your data (describe, value_counts) before modeling.",c:`import pandas as pd
 
+# A tiny table: study habits and whether the student passed
 df = pd.DataFrame({
     "hours_studied": [1, 2, 3, 4, 5, 6],
     "hours_slept":   [8, 7, 7, 6, 6, 5],
     "passed":        [0, 0, 0, 1, 1, 1],
 })
+# Split the table: inputs (features) vs the answer to predict (label)
 X = df[["hours_studied", "hours_slept"]]   # features
 y = df["passed"]                           # label
 
+# Always look at your data before modeling it
 print(df.describe().round(2))
 print("X shape:", X.shape)
 print("class counts:", y.value_counts().to_dict())`},
 {g:"01 · Machine learning",t:"Linear regression",e:"Regression predicts a number. Linear regression fits a straight line (or plane) that minimizes the squared error between predictions and actual values. Here we predict house price from area.",tip:"coef_ is the slope per feature; intercept_ is the baseline.",r:"Linear regression: prediction = w·x + b, fitted by least squares.",m:"A great first model — fast, interpretable, and a strong baseline.",c:`import numpy as np
 from sklearn.linear_model import LinearRegression
 
+# Fake data: 60 houses with area between 500 and 2000 sq ft
 rng = np.random.default_rng(0)
 area = rng.uniform(500, 2000, (60, 1))
+# True rule: price = 150 * area + 20000, plus random noise
 price = 150 * area[:, 0] + 20000 + rng.normal(0, 5000, 60)
 
+# Fit the best straight line through (area, price)
 model = LinearRegression().fit(area, price)
+# coef_ = slope (price per extra sq ft); intercept_ = base price
 print("price per sq ft:", round(model.coef_[0], 1))
 print("base price     :", round(model.intercept_))
 print("1200 sq ft ->  :", model.predict([[1200]]).round())`},
 {g:"01 · Machine learning",t:"Regression metrics",e:"MAE is the average absolute error. RMSE punishes large errors more. R² says how much of the variation the model explains (1.0 is perfect, 0 is no better than predicting the mean).",tip:"Report the metric in the same units your stakeholders understand (MAE / RMSE).",r:"Pick metrics that match the business cost of errors.",m:"MAE, RMSE: lower is better. R²: higher is better.",c:`import numpy as np
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
+# Actual values vs the model's predictions
 y_true = np.array([3.0, 5.0, 2.0, 7.0])
 y_pred = np.array([2.5, 5.0, 3.0, 8.0])
 
+# MAE = average error size; RMSE punishes big misses; R2 = share of variation explained
 print("MAE :", mean_absolute_error(y_true, y_pred))
 print("RMSE:", round(mean_squared_error(y_true, y_pred) ** 0.5, 3))
 print("R2  :", round(r2_score(y_true, y_pred), 3))`},
@@ -98,19 +120,27 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
+# Tumour measurements -> benign or malignant
 X, y = load_breast_cancer(return_X_y=True)
+# Keep 25% of the data aside to test on unseen examples
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=0)
 
+# Pipeline = scale the features, then fit logistic regression, as one object
 clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+# Learn the weights from the training data only
 clf.fit(Xtr, ytr)
+# Score on unseen data, then show class probabilities for 3 samples
 print("test accuracy:", round(clf.score(Xte, yte), 3))
 print("first 3 probabilities:", clf.predict_proba(Xte[:3]).round(3).tolist())`},
 {g:"01 · Machine learning",t:"Confusion matrix, precision & recall",e:"Accuracy can mislead when classes are imbalanced. The confusion matrix counts true/false positives and negatives. Precision: of predicted positives, how many were right? Recall: of real positives, how many did we find?",tip:"Fraud/disease detection usually cares most about recall; spam filters about precision.",r:"Precision = TP/(TP+FP). Recall = TP/(TP+FN).",m:"F1 is the harmonic mean of precision and recall.",c:`from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
 
+# 1 = the positive class (e.g. fraud). Compare real answers with predictions
 y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
 y_pred = [1, 1, 0, 0, 0, 0, 0, 0, 1, 0]
 
+# Rows = actual, columns = predicted
 print(confusion_matrix(y_true, y_pred))   # [[TN FP],[FN TP]]
+# precision = TP/(TP+FP); recall = TP/(TP+FN); f1 balances both
 print("precision:", round(precision_score(y_true, y_pred), 3))
 print("recall   :", round(recall_score(y_true, y_pred), 3))
 print("f1       :", round(f1_score(y_true, y_pred), 3))`},
@@ -118,10 +148,14 @@ print("f1       :", round(f1_score(y_true, y_pred), 3))`},
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 
+# Noisy two-moons data: not separable by a straight line
 X, y = make_moons(n_samples=300, noise=0.35, random_state=1)
+# 70% train / 30% test
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=1)
 
+# Deeper trees can memorize the training set: watch train rise while test stalls
 for depth in [1, 3, 6, None]:
+    # max_depth=None lets the tree grow until it fits every training point
     t = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(Xtr, ytr)
     print(f"depth={str(depth):4} train={t.score(Xtr,ytr):.2f} test={t.score(Xte,yte):.2f}")`},
 {g:"01 · Machine learning",t:"Cross-validation",e:"One train/test split can be lucky or unlucky. K-fold cross-validation trains and tests K times on different splits and averages the results for a more reliable estimate.",tip:"cross_val_score returns one score per fold; look at both mean and spread.",r:"Cross-validation gives a more trustworthy performance estimate.",m:"Use it for model selection, not just a single split.",c:`from sklearn.datasets import load_iris
@@ -129,34 +163,47 @@ from sklearn.model_selection import cross_val_score
 from sklearn.linear_model import LogisticRegression
 
 X, y = load_iris(return_X_y=True)
+# 5-fold CV: train on 4/5 of the data, test on the other 1/5, five times
 scores = cross_val_score(LogisticRegression(max_iter=500), X, y, cv=5)
+# mean = typical score; std = how much it changes between folds
 print("fold scores:", scores.round(3))
 print(f"mean={scores.mean():.3f}  std={scores.std():.3f}")`},
 {g:"01 · Machine learning",t:"Decision tree",e:"A decision tree asks a sequence of yes/no questions about features to reach a prediction. It is easy to read and needs little preprocessing, but a single deep tree overfits easily.",tip:"export_text prints the learned rules in plain English-like form.",r:"A tree is a set of learned if/else rules.",m:"Trees are interpretable; limit max_depth to avoid overfitting.",c:`from sklearn.datasets import load_iris
 from sklearn.tree import DecisionTreeClassifier, export_text
 
+# Load the data; feature names make the printed rules readable
 iris = load_iris()
+# A shallow tree (depth 2) stays easy to read and avoids overfitting
 tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(iris.data, iris.target)
+# Print the learned if/else rules
 print(export_text(tree, feature_names=list(iris.feature_names)))
 print("accuracy:", round(tree.score(iris.data, iris.target), 3))`},
 {g:"01 · Machine learning",t:"Random forest (ensembles)",e:"A random forest trains many decision trees on random samples of data and features, then averages their votes. Combining many weak, different models gives a strong, stable one.",tip:"feature_importances_ shows which inputs mattered most.",r:"Ensembles reduce variance by averaging many models.",m:"Random forests are a strong default for tabular data.",c:`from sklearn.datasets import load_wine
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
+# Wine data: 13 chemical measurements -> 3 grape varieties
 wine = load_wine()
+# 70/30 train-test split
 Xtr, Xte, ytr, yte = train_test_split(wine.data, wine.target, test_size=0.3, random_state=0)
+# Random forest = 100 decision trees voting; each sees random rows and features
 rf = RandomForestClassifier(n_estimators=100, random_state=0).fit(Xtr, ytr)
 print("test accuracy:", round(rf.score(Xte, yte), 3))
 
+# Which features did the forest rely on most? (top 3)
 top = sorted(zip(rf.feature_importances_, wine.feature_names), reverse=True)[:3]
 for imp, name in top:
     print(f"{name:22} {imp:.3f}")`},
 {g:"01 · Machine learning",t:"Feature scaling",e:"Many models (k-NN, SVM, logistic regression, neural nets) are sensitive to feature scale. StandardScaler rescales each feature to mean 0 and standard deviation 1.",tip:"Fit the scaler on training data only, then apply it to test data — otherwise you leak information.",r:"Scale features so no single one dominates by magnitude.",m:"fit on train, transform both train and test.",c:`import numpy as np
 from sklearn.preprocessing import StandardScaler
 
+# Two features on very different scales: single digits vs thousands
 X = np.array([[1, 1000], [2, 1500], [3, 3000], [4, 2000]], dtype=float)
+# StandardScaler learns each column's mean and standard deviation
 scaler = StandardScaler().fit(X)
+# Subtract the mean and divide by the std -> mean 0, std 1 per column
 Xs = scaler.transform(X)
+# Verify: means ~0 and stds ~1
 print("means after:", Xs.mean(axis=0).round(2))
 print("stds after :", Xs.std(axis=0).round(2))
 print(Xs.round(2))`},
@@ -164,26 +211,36 @@ print(Xs.round(2))`},
 from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KNeighborsClassifier
 
+# Iris data: predict the flower species
 X, y = load_iris(return_X_y=True)
+# Try each n_neighbors value with 5-fold cross-validation
 grid = GridSearchCV(KNeighborsClassifier(), {"n_neighbors": [1, 3, 5, 7, 9]}, cv=5)
+# 5 settings x 5 folds = 25 trainings
 grid.fit(X, y)
+# Best setting found, and its average CV score
 print("best params:", grid.best_params_)
 print("best CV score:", round(grid.best_score_, 3))`},
 {g:"01 · Machine learning",t:"K-means clustering",e:"Unsupervised learning has no labels. K-means groups points into K clusters by repeatedly assigning each point to the nearest center and moving each center to the mean of its points.",tip:"You must choose K. The 'elbow' of the inertia curve is one hint.",r:"Clustering finds structure without labels.",m:"K-means works best for round, similarly sized clusters.",c:`from sklearn.cluster import KMeans
 from sklearn.datasets import make_blobs
 import numpy as np
 
+# 150 points in 3 natural groups (labels ignored: unsupervised learning)
 X, _ = make_blobs(n_samples=150, centers=3, random_state=7)
+# Ask K-means to find 3 clusters
 km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)
+# How many points landed in each cluster, and where the centers are
 print("cluster sizes:", np.bincount(km.labels_).tolist())
 print("centers:\\n", km.cluster_centers_.round(2))
+# Elbow method: inertia drops fast until the true k, then slowly
 for k in [1, 2, 3, 4, 5]:
     print(k, round(KMeans(k, n_init=10, random_state=0).fit(X).inertia_, 1))`},
 {g:"01 · Machine learning",t:"PCA (dimensionality reduction)",e:"PCA finds new axes (principal components) that capture the most variance, letting you compress many features into a few. Useful for visualization, noise reduction and speed.",tip:"explained_variance_ratio_ tells how much information each component keeps.",r:"PCA = rotate the data to the directions of greatest variance.",m:"Scale data before PCA.",c:`from sklearn.datasets import load_digits
 from sklearn.decomposition import PCA
 
 X, y = load_digits(return_X_y=True)        # 64 features per image
+# Compress 64 pixel features into 10 new axes that keep the most variance
 pca = PCA(n_components=10).fit(X)
+# How much information survives the compression?
 print("original features:", X.shape[1])
 print("kept components  :", pca.n_components_)
 print("variance kept    :", round(pca.explained_variance_ratio_.sum(), 3))
@@ -192,31 +249,39 @@ print("reduced shape    :", pca.transform(X).shape)`},
 /* ---------------- 02 DL ---------------- */
 {g:"02 · Deep learning",t:"A single neuron",e:"An artificial neuron multiplies each input by a weight, adds them up with a bias, and passes the result through an activation function. Neural networks are just many of these connected together.",tip:"Try changing the weights to see how the output changes.",r:"neuron(x) = activation(w · x + b)",m:"Weights are what a network learns.",c:`import numpy as np
 
+# One artificial neuron: weighted sum of the inputs + bias, then an activation
 x = np.array([0.5, -1.2, 3.0])      # inputs
 w = np.array([0.8, 0.1, -0.4])      # weights
 b = 0.2                             # bias
 
 z = np.dot(w, x) + b                # weighted sum
 a = 1 / (1 + np.exp(-z))            # sigmoid activation
+# z is the raw score; sigmoid squeezes it into the range (0, 1)
 print("z =", round(z, 3))
-print("output =", round(a, 3))`,p:`import torch.nn as nn
+print("output =", round(a, 3))`,p:`# PyTorch version: one neuron = a Linear layer followed by a Sigmoid
+import torch.nn as nn
 neuron = nn.Sequential(nn.Linear(3, 1), nn.Sigmoid())`},
 {g:"02 · Deep learning",t:"Activation functions",e:"Activations add non-linearity. Without them, stacked layers collapse into one linear function. ReLU is the modern default; sigmoid and tanh squash values; GELU is common in transformers.",tip:"ReLU = max(0, x). Cheap and works well for deep networks.",r:"Non-linearity is what lets networks learn complex patterns.",m:"ReLU for hidden layers, sigmoid/softmax for outputs.",c:`import numpy as np
 
+# Sample inputs from negative to positive
 x = np.array([-2.0, -0.5, 0.0, 0.5, 2.0])
+# Four common activations: ReLU zeroes negatives, sigmoid -> (0,1), tanh -> (-1,1), GELU is a smooth ReLU used in transformers
 relu    = np.maximum(0, x)
 sigmoid = 1 / (1 + np.exp(-x))
 tanh    = np.tanh(x)
 gelu    = 0.5 * x * (1 + np.tanh(np.sqrt(2/np.pi) * (x + 0.044715 * x**3)))
 
+# Compare the outputs side by side
 print("x       :", x)
 print("relu    :", relu.round(3))
 print("sigmoid :", sigmoid.round(3))
 print("tanh    :", tanh.round(3))
-print("gelu    :", gelu.round(3))`,p:`import torch
+print("gelu    :", gelu.round(3))`,p:`# PyTorch has these built in (x is a torch tensor)
+import torch
 torch.relu(x); torch.sigmoid(x); torch.tanh(x)
 torch.nn.functional.gelu(x)`},
 {g:"02 · Deep learning",t:"Layers & the forward pass",e:"A layer is many neurons side by side, written as a matrix multiplication: output = activation(X·W + b). The forward pass pushes data through layer after layer to produce a prediction.",tip:"Shapes matter: (batch, in) @ (in, out) → (batch, out).",r:"Forward pass = repeated matrix multiply + activation.",m:"Check array shapes whenever something breaks.",c:`import numpy as np
+# Seeded random generator so everyone gets the same numbers
 rng = np.random.default_rng(0)
 
 X  = rng.normal(size=(4, 3))        # batch of 4 samples, 3 features
@@ -225,168 +290,231 @@ b1 = np.zeros(5)
 W2 = rng.normal(size=(5, 2)) * 0.5  # layer 2: 5 -> 2
 b2 = np.zeros(2)
 
+# Forward pass: linear layer -> ReLU -> linear layer ('@' is matrix multiplication)
 h = np.maximum(0, X @ W1 + b1)      # hidden layer (ReLU)
 out = h @ W2 + b2                   # output layer (raw scores)
+# Shapes are (batch, units): check them first when debugging
 print("hidden shape:", h.shape)
 print("output shape:", out.shape)
-print(out.round(3))`,p:`model = nn.Sequential(nn.Linear(3,5), nn.ReLU(), nn.Linear(5,2))
+print(out.round(3))`,p:`# The same two-layer network in PyTorch
+model = nn.Sequential(nn.Linear(3,5), nn.ReLU(), nn.Linear(5,2))
 out = model(X)`},
 {g:"02 · Deep learning",t:"Loss functions",e:"A loss function turns 'how wrong are we?' into one number that training tries to minimize. Mean squared error is used for regression; cross-entropy for classification.",tip:"Cross-entropy punishes confident wrong answers very heavily.",r:"Training = minimize the loss.",m:"Choose the loss that matches the task.",c:`import numpy as np
 
 # Regression: mean squared error
+# Targets and predictions for 3 examples
 y_true = np.array([3.0, 5.0, 2.0]); y_pred = np.array([2.5, 5.5, 4.0])
 print("MSE:", np.mean((y_true - y_pred) ** 2))
 
 # Binary cross-entropy
 y = np.array([1, 0, 1]); p = np.array([0.9, 0.2, 0.6])
+# BCE punishes confident wrong answers heavily (log of a tiny probability)
 bce = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
 print("BCE:", round(bce, 4))
 
 # Confident and wrong is costly
-print("loss if p=0.99 but y=0:", round(-np.log(1 - 0.99), 3))`,p:`nn.MSELoss(); nn.BCELoss(); nn.CrossEntropyLoss()`},
+print("loss if p=0.99 but y=0:", round(-np.log(1 - 0.99), 3))`,p:`# Ready-made loss functions in PyTorch
+nn.MSELoss(); nn.BCELoss(); nn.CrossEntropyLoss()`},
 {g:"02 · Deep learning",t:"Gradient descent",e:"Gradient descent improves parameters by stepping opposite to the gradient (slope) of the loss. The learning rate controls the step size: too small is slow, too large overshoots.",tip:"Try learning rates 0.01, 0.1 and 1.1 to see convergence vs divergence.",r:"w ← w − lr · dLoss/dw",m:"All neural network training is a form of gradient descent.",c:`# Minimize f(w) = (w - 3)^2 ; gradient = 2(w - 3)
+# Start from a bad guess, then repeatedly step downhill
 w = 0.0
+# Learning rate = step size (too big overshoots, too small is slow)
 lr = 0.1
+# Each step: measure the slope (gradient), then move against it
 for step in range(1, 21):
     grad = 2 * (w - 3)
+    # Update rule: new w = old w - learning_rate * gradient
     w = w - lr * grad
+    # Print a few checkpoints; w converges to 3
     if step in (1, 2, 5, 10, 20):
-        print(f"step {step:2}: w={w:.4f}  loss={(w-3)**2:.5f}")`,p:`opt = torch.optim.SGD(model.parameters(), lr=0.1)`},
+        print(f"step {step:2}: w={w:.4f}  loss={(w-3)**2:.5f}")`,p:`# PyTorch optimizers do the gradient-descent update for you
+opt = torch.optim.SGD(model.parameters(), lr=0.1)`},
 {g:"02 · Deep learning",t:"Backpropagation: train a network on XOR",e:"Backpropagation uses the chain rule to compute how the loss changes with every weight, layer by layer from the output backward. Here a tiny 2-4-1 network learns XOR — a problem a single neuron cannot solve.",tip:"Increase the hidden size or epochs if it doesn't converge.",r:"Backprop = efficient chain rule; gradient descent applies the update.",m:"Frameworks like PyTorch do this automatically (autograd).",c:`import numpy as np
+# Seeded random start weights
 rng = np.random.default_rng(1)
+# XOR: the output is 1 only when exactly one input is 1 (not linearly separable)
 X = np.array([[0,0],[0,1],[1,0],[1,1]], float)
 y = np.array([[0],[1],[1],[0]], float)
 
+# Network: 2 inputs -> 4 hidden (tanh) -> 1 output (sigmoid)
 W1 = rng.normal(size=(2, 4)); b1 = np.zeros((1, 4))
 W2 = rng.normal(size=(4, 1)); b2 = np.zeros((1, 1))
+# Sigmoid activation, plus a large learning rate for this tiny problem
 sig = lambda z: 1 / (1 + np.exp(-z))
 lr = 1.0
 
+# Training loop: forward pass, loss, backward pass, update
 for epoch in range(5001):
     h = np.tanh(X @ W1 + b1)            # forward
     p = sig(h @ W2 + b2)
+    # Mean squared error between predictions and targets
     loss = np.mean((p - y) ** 2)
+    # BACKWARD PASS: chain rule from the loss back to every weight
     dp  = 2 * (p - y) / len(X) * p * (1 - p)   # backward
     dW2 = h.T @ dp;  db2 = dp.sum(0, keepdims=True)
     dh  = dp @ W2.T * (1 - h ** 2)
     dW1 = X.T @ dh;  db1 = dh.sum(0, keepdims=True)
+    # Gradient descent update of all weights and biases
     W1 -= lr * dW1; b1 -= lr * db1; W2 -= lr * dW2; b2 -= lr * db2
+    # The loss should shrink toward 0 as the network learns
     if epoch % 1000 == 0:
         print(f"epoch {epoch:4}  loss={loss:.4f}")
 
-print("predictions:", p.round(2).ravel())`,p:`loss = criterion(model(X), y)
+# Should be close to [0, 1, 1, 0]
+print("predictions:", p.round(2).ravel())`,p:`# One PyTorch training step: autograd replaces our hand-written backward pass
+loss = criterion(model(X), y)
 optimizer.zero_grad()
 loss.backward()      # autograd does the chain rule
 optimizer.step()`},
 {g:"02 · Deep learning",t:"Softmax & cross-entropy",e:"Softmax converts raw scores (logits) into probabilities that sum to 1. Cross-entropy then measures how much probability the model gave to the correct class. This pair powers classification and LLM next-token prediction.",tip:"Subtract the max logit before exp() for numerical stability.",r:"softmax(z)_i = exp(z_i) / Σ exp(z_j)",m:"Logits → softmax → probabilities → cross-entropy loss.",c:`import numpy as np
 
+# Softmax turns raw scores (logits) into probabilities that sum to 1
 def softmax(z):
     z = z - z.max()                 # numerical stability
     e = np.exp(z)
     return e / e.sum()
 
+# Raw model scores for 3 classes
 logits = np.array([2.0, 1.0, 0.1])
 probs = softmax(logits)
 print("probabilities:", probs.round(3), "sum =", probs.sum().round(3))
 
+# Cross-entropy = -log(probability given to the correct class)
 true_class = 0
-print("cross-entropy loss:", round(-np.log(probs[true_class]), 4))`,p:`import torch.nn.functional as F
+print("cross-entropy loss:", round(-np.log(probs[true_class]), 4))`,p:`# Softmax + cross-entropy in one numerically stable call (logits = raw scores)
+import torch.nn.functional as F
 F.cross_entropy(logits, target)   # softmax + CE in one`},
 {g:"02 · Deep learning",t:"Optimizers: SGD, momentum, Adam",e:"Plain gradient descent can be slow. Momentum accumulates a running direction; Adam adapts the step size per parameter. Compare how quickly each reaches the minimum of an elongated bowl.",tip:"Adam is the default optimizer for most deep learning work.",r:"Better optimizers = faster and more stable training.",m:"Start with Adam (lr≈1e-3) or AdamW for transformers.",c:`import numpy as np
 
+# A bumpy bowl: steep in y, shallow in x (hard for plain SGD)
 grad = lambda p: np.array([0.2 * p[0], 2.0 * p[1]])   # f = 0.1x^2 + y^2
 loss = lambda p: 0.1 * p[0]**2 + p[1]**2
+# Same starting point for every optimizer
 start = np.array([5.0, 5.0])
 
+# Run one optimizer for 60 steps and return its final loss
 def run(name, steps=60):
     p = start.copy(); v = np.zeros(2); m = np.zeros(2); s = np.zeros(2)
     for t in range(1, steps + 1):
         g = grad(p)
+        # SGD: step straight along the gradient
         if name == "sgd":
             p -= 0.1 * g
+        # Momentum: keep a running velocity so we roll through flat parts faster
         elif name == "momentum":
             v = 0.9 * v + g; p -= 0.05 * v
+        # Adam: adaptive step per parameter from running mean and variance of gradients
         else:  # adam
             m = 0.9 * m + 0.1 * g; s = 0.999 * s + 0.001 * g**2
             p -= 0.3 * (m / (1 - 0.9**t)) / (np.sqrt(s / (1 - 0.999**t)) + 1e-8)
     return loss(p)
 
+# Lower final loss = better optimizer on this problem
 for n in ["sgd", "momentum", "adam"]:
-    print(f"{n:9} final loss after 60 steps: {run(n):.5f}")`,p:`torch.optim.SGD(params, lr=0.1, momentum=0.9)
+    print(f"{n:9} final loss after 60 steps: {run(n):.5f}")`,p:`# Optimizers with momentum / adaptive learning rates
+torch.optim.SGD(params, lr=0.1, momentum=0.9)
 torch.optim.Adam(params, lr=1e-3)`},
 {g:"02 · Deep learning",t:"Regularization: L2 & dropout",e:"Regularization fights overfitting. L2 penalizes large weights. Dropout randomly switches off neurons during training so the network can't rely on any single one.",tip:"Dropout is only applied during training, never at prediction time.",r:"Regularization trades a little training accuracy for better generalization.",m:"Weight decay and dropout are standard tools.",c:`import numpy as np
 rng = np.random.default_rng(0)
 
 # Dropout demo (inverted dropout, p = 0.5)
+# Pretend these are 10 neuron activations
 h = np.ones(10)
+# Randomly zero half the neurons; scale survivors by 1/0.5 to keep the average
 mask = (rng.random(10) > 0.5) / 0.5
 print("activations :", h)
 print("after dropout:", h * mask)
 
 # L2 penalty on weights
 w = np.array([3.0, -2.0, 0.5])
+# Lambda controls how strongly big weights are punished
 lam = 0.01
-print("L2 penalty:", lam * np.sum(w ** 2))`,p:`nn.Dropout(0.5)
+print("L2 penalty:", lam * np.sum(w ** 2))`,p:`# Dropout layer and weight decay (L2 regularization) in PyTorch
+nn.Dropout(0.5)
 optimizer = torch.optim.AdamW(params, weight_decay=0.01)`},
 {g:"02 · Deep learning",t:"Mini-batches & epochs",e:"Instead of the whole dataset at once, we train on small random batches. One pass over all the data is an epoch. Batches make training faster, memory-friendly, and add helpful noise.",tip:"Typical batch sizes: 16–256 (much larger for LLMs).",r:"steps per epoch = dataset size / batch size",m:"Shuffle the data every epoch.",c:`import numpy as np
 rng = np.random.default_rng(0)
 
 # Train linear regression y = 3x + 2 with mini-batch SGD
+# 200 noisy points from the line y = 3x + 2
 X = rng.uniform(-1, 1, 200); y = 3 * X + 2 + rng.normal(0, 0.1, 200)
+# Start with a bad guess; bs = mini-batch size
 w, b, lr, bs = 0.0, 0.0, 0.1, 32
 
+# One epoch = one full pass over the data
 for epoch in range(1, 21):
+    # Shuffle every epoch so the batches differ
     idx = rng.permutation(len(X))
     for i in range(0, len(X), bs):
         j = idx[i:i + bs]
+        # Gradient of the squared error on this mini-batch, then update w and b
         err = (w * X[j] + b) - y[j]
         w -= lr * np.mean(2 * err * X[j]); b -= lr * np.mean(2 * err)
+    # w and b should approach 3 and 2
     if epoch % 5 == 0:
-        print(f"epoch {epoch:2}: w={w:.3f} b={b:.3f}")`,p:`loader = DataLoader(dataset, batch_size=32, shuffle=True)
+        print(f"epoch {epoch:2}: w={w:.3f} b={b:.3f}")`,p:`# DataLoader handles batching and shuffling
+loader = DataLoader(dataset, batch_size=32, shuffle=True)
 for xb, yb in loader: ...`},
 {g:"02 · Deep learning",t:"A neural network with scikit-learn",e:"scikit-learn's MLPClassifier is a ready-made multi-layer perceptron. Good for learning the workflow: scale → fit → evaluate, before moving to PyTorch.",tip:"hidden_layer_sizes=(32, 16) means two hidden layers of 32 and 16 neurons.",r:"MLP = fully connected network trained with backpropagation.",m:"Always scale inputs for neural networks.",c:`from sklearn.datasets import load_digits
 from sklearn.neural_network import MLPClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
+# 8x8 handwritten digit images flattened to 64 numbers
 X, y = load_digits(return_X_y=True)
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=0)
+# Neural nets train better on scaled inputs (fit on training data only)
 sc = StandardScaler().fit(Xtr)
 
+# One hidden layer of 64 neurons
 mlp = MLPClassifier(hidden_layer_sizes=(64,), max_iter=300, random_state=0)
+# Train by backpropagation
 mlp.fit(sc.transform(Xtr), ytr)
-print("test accuracy:", round(mlp.score(sc.transform(Xte), yte), 3))`,p:`model = nn.Sequential(nn.Linear(64,64), nn.ReLU(), nn.Linear(64,10))`},
+# Accuracy on unseen test digits
+print("test accuracy:", round(mlp.score(sc.transform(Xte), yte), 3))`,p:`# The same network in PyTorch
+model = nn.Sequential(nn.Linear(64,64), nn.ReLU(), nn.Linear(64,10))`},
 {g:"02 · Deep learning",t:"Convolution (CNN building block)",e:"Convolutional networks slide a small filter (kernel) across an image to detect local patterns such as edges. The same filter is reused everywhere, which makes CNNs efficient for images.",tip:"This kernel detects vertical edges: bright-to-dark changes left to right.",r:"Convolution = slide a kernel, multiply & sum at each position.",m:"Early layers learn edges; deeper layers learn shapes and objects.",c:`import numpy as np
 
+# A tiny 6x6 'image' with a vertical edge in the middle
 img = np.array([[0,0,0,9,9,9]] * 6, dtype=float)   # dark left, bright right
+# 3x3 filter that responds to a dark-to-bright change from left to right
 kernel = np.array([[-1, 0, 1],
                    [-1, 0, 1],
                    [-1, 0, 1]], dtype=float)         # vertical edge detector
 
+# Slide the kernel over the image (no padding), so the output is smaller
 h, w = img.shape; k = kernel.shape[0]
 out = np.zeros((h - k + 1, w - k + 1))
 for i in range(out.shape[0]):
     for j in range(out.shape[1]):
+        # Multiply the image patch by the kernel and add everything up
         out[i, j] = np.sum(img[i:i+k, j:j+k] * kernel)
-print(out)   # large values mark the edge`,p:`nn.Conv2d(in_channels=1, out_channels=8, kernel_size=3)`},
+print(out)   # large values mark the edge`,p:`# A convolution layer: 1 input channel -> 8 learned 3x3 filters
+nn.Conv2d(in_channels=1, out_channels=8, kernel_size=3)`},
 {g:"02 · Deep learning",t:"Recurrent step (sequences)",e:"An RNN reads a sequence one element at a time, carrying a hidden state that summarizes the past. It was the standard for text before transformers, which process all positions in parallel.",tip:"The same weights are reused at every time step.",r:"h_t = tanh(W_x·x_t + W_h·h_{t-1} + b)",m:"RNNs struggle with long-range memory — one reason transformers took over.",c:`import numpy as np
 rng = np.random.default_rng(0)
+# Weights: input -> hidden (Wx) and hidden -> hidden (Wh)
 Wx = rng.normal(size=(3, 4)) * 0.5
 Wh = rng.normal(size=(4, 4)) * 0.5
 b = np.zeros(4)
 
 sequence = rng.normal(size=(5, 3))     # 5 time steps, 3 features each
 h = np.zeros(4)                        # initial hidden state
+# Process one time step at a time, feeding the previous hidden state back in
 for t, x_t in enumerate(sequence, 1):
+    # New memory = tanh(current input + previous memory)
     h = np.tanh(x_t @ Wx + h @ Wh + b)
-    print(f"t={t}  hidden state:", h.round(2))`,p:`rnn = nn.LSTM(input_size=3, hidden_size=4, batch_first=True)`},
+    print(f"t={t}  hidden state:", h.round(2))`,p:`# LSTM = a recurrent layer with gates that control what to remember
+rnn = nn.LSTM(input_size=3, hidden_size=4, batch_first=True)`},
 
 /* ---------------- 03 LLM ---------------- */
 {g:"03 · Large language models",t:"Tokenization",e:"LLMs don't read characters or whole words; they read tokens — sub-word pieces. Byte-Pair Encoding (BPE) builds a vocabulary by repeatedly merging the most frequent adjacent pair of symbols. Here is a tiny BPE trainer.",tip:"Real tokenizers (GPT, Llama, Claude) use the same idea with ~100k merges.",r:"Text → tokens → integer IDs → model.",m:"Token count, not word count, determines cost and context limits.",c:`from collections import Counter
 
+# Tiny training text; each word is split into characters plus an end marker '_'
 text = "low lower lowest low low newer newest"
 words = [list(w) + ["_"] for w in text.split()]
 
+# Count every adjacent pair of symbols and return the most frequent one
 def most_common_pair(words):
     pairs = Counter()
     for w in words:
@@ -394,6 +522,7 @@ def most_common_pair(words):
             pairs[(a, b)] += 1
     return pairs.most_common(1)[0][0]
 
+# Replace every occurrence of that pair with one merged symbol
 def merge(words, pair):
     out = []
     for w in words:
@@ -406,11 +535,14 @@ def merge(words, pair):
         out.append(new)
     return out
 
+# BPE: repeatedly merge the most common pair to build subword tokens
 for step in range(1, 6):
     pair = most_common_pair(words)
     words = merge(words, pair)
     print(f"merge {step}: {pair}")
-print(words[:3])`,p:`from transformers import AutoTokenizer
+print(words[:3])`,p:`# pip install transformers
+# Real tokenizers (BPE) from Hugging Face
+from transformers import AutoTokenizer
 tok = AutoTokenizer.from_pretrained("gpt2")
 print(tok.tokenize("Tokenization is fun"))`},
 {g:"03 · Large language models",t:"Embeddings & cosine similarity",e:"An embedding maps each token or sentence to a vector of numbers so that similar meanings sit close together. Cosine similarity measures the angle between two vectors: 1 means same direction, 0 unrelated.",tip:"These toy 3-D vectors stand in for real 768–4096-D embeddings.",r:"Similar meaning → nearby vectors.",m:"Embeddings power search, clustering and RAG.",c:`import numpy as np
@@ -421,86 +553,117 @@ emb = {                      # toy vectors: [animal-ness, vehicle-ness, size]
     "car":   np.array([0.0, 0.9, 0.7]),
     "truck": np.array([0.1, 0.9, 0.9]),
 }
+# Cosine similarity: 1 = same direction, 0 = unrelated
 cos = lambda a, b: a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
 
+# Similar things (cat/dog, car/truck) should score higher than cat/car
 for a, b in [("cat","dog"), ("car","truck"), ("cat","car")]:
-    print(f"{a:5} vs {b:5}: {cos(emb[a], emb[b]):.3f}")`,p:`from sentence_transformers import SentenceTransformer
+    print(f"{a:5} vs {b:5}: {cos(emb[a], emb[b]):.3f}")`,p:`# pip install sentence-transformers
+# Turns text into embedding vectors
+from sentence_transformers import SentenceTransformer
 vec = SentenceTransformer("all-MiniLM-L6-v2").encode(["hello world"])`},
 {g:"03 · Large language models",t:"Positional encoding",e:"Attention by itself ignores word order, so transformers add position information to each token's embedding. The original transformer used sine and cosine waves of different frequencies.",tip:"Modern LLMs often use RoPE (rotary embeddings), a different way to encode position.",r:"Token meaning + position signal = model input.",m:"Without positions, 'dog bites man' equals 'man bites dog'.",c:`import numpy as np
 
+# Each position gets a unique sine/cosine pattern so the model knows word order
 def positional_encoding(seq_len, d_model):
     pos = np.arange(seq_len)[:, None]
     i = np.arange(d_model)[None, :]
+    # Different dimensions use different wavelengths
     angle = pos / np.power(10000, (2 * (i // 2)) / d_model)
     pe = np.zeros((seq_len, d_model))
+    # Even dimensions use sin, odd dimensions use cos
     pe[:, 0::2] = np.sin(angle[:, 0::2])
     pe[:, 1::2] = np.cos(angle[:, 1::2])
     return pe
 
+# 4 positions, 8 dimensions
 pe = positional_encoding(4, 8)
 print(pe.round(2))`},
 {g:"03 · Large language models",t:"Self-attention",e:"Attention lets each token look at all other tokens and decide which matter. Each token makes a Query, Key and Value. Scores = Q·Kᵀ/√d, softmax turns them into weights, and the output is a weighted sum of Values.",tip:"Row i of the weights shows how much token i attends to every token.",r:"Attention(Q,K,V) = softmax(QKᵀ/√d)·V",m:"This one formula is the heart of every transformer and LLM.",c:`import numpy as np
 rng = np.random.default_rng(0)
 
+# 3 tokens, each represented by a 4-number vector
 tokens = ["The", "cat", "sat"]
 d = 4
 X = rng.normal(size=(3, d))                 # token embeddings
+# Learned projections: Query (what I look for), Key (what I offer), Value (what I pass on)
 Wq, Wk, Wv = (rng.normal(size=(d, d)) for _ in range(3))
 
+# Project the embeddings
 Q, K, V = X @ Wq, X @ Wk, X @ Wv
+# How well each query matches each key, scaled by sqrt(d) for stability
 scores = Q @ K.T / np.sqrt(d)
+# Softmax per row -> attention weights
 weights = np.exp(scores - scores.max(1, keepdims=True))
 weights /= weights.sum(1, keepdims=True)    # softmax per row
+# Each token's output = weighted mix of all value vectors
 out = weights @ V
 
 print("attention weights (rows sum to 1):")
 print(weights.round(2))
-print("output shape:", out.shape)`,p:`F.scaled_dot_product_attention(q, k, v)`},
+print("output shape:", out.shape)`,p:`# Built-in fused attention
+F.scaled_dot_product_attention(q, k, v)`},
 {g:"03 · Large language models",t:"Causal mask (decoder / GPT-style)",e:"A text-generating LLM must not peek at future tokens. A causal mask sets attention to future positions to −∞ before the softmax, so each token only attends to itself and earlier tokens.",tip:"Notice the weights above the diagonal are exactly zero.",r:"Causal attention = lower-triangular attention.",m:"This is what makes next-token prediction possible during training.",c:`import numpy as np
 rng = np.random.default_rng(1)
 n, d = 4, 4
 Q = rng.normal(size=(n, d)); K = rng.normal(size=(n, d))
 
+# Raw attention scores between the 4 tokens
 scores = Q @ K.T / np.sqrt(d)
+# Upper triangle = future tokens, which a GPT-style model must not see
 mask = np.triu(np.ones((n, n)), k=1).astype(bool)   # future positions
+# -inf becomes weight 0 after softmax
 scores[mask] = -np.inf
 
+# Softmax per row
 w = np.exp(scores - scores.max(1, keepdims=True))
 w /= w.sum(1, keepdims=True)
+# Lower-triangular: token i only attends to tokens 0..i
 print(w.round(2))`},
 {g:"03 · Large language models",t:"Multi-head attention",e:"Instead of one attention, the model runs several smaller 'heads' in parallel, each free to focus on different relationships (grammar, meaning, position…). Their outputs are concatenated and mixed.",tip:"d_model is split evenly: 8 dims across 2 heads = 4 dims per head.",r:"Multi-head = several attentions in parallel, then concatenate.",m:"Typical models use 8–128 heads.",c:`import numpy as np
 rng = np.random.default_rng(0)
 
+# Numerically stable softmax over the last axis
 def softmax(x):
     e = np.exp(x - x.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
 
+# 5 tokens, 8 dimensions split across 2 heads of 4 dimensions each
 n, d_model, heads = 5, 8, 2
 dh = d_model // heads
 X = rng.normal(size=(n, d_model))
 Wq, Wk, Wv, Wo = (rng.normal(size=(d_model, d_model)) * 0.3 for _ in range(4))
 
+# Each head gets its own slice, so it can learn a different relationship
 def split(M):                      # (n, d_model) -> (heads, n, dh)
     return M.reshape(n, heads, dh).transpose(1, 0, 2)
 
 Q, K, V = split(X @ Wq), split(X @ Wk), split(X @ Wv)
+# Attention inside every head
 att = softmax(Q @ K.transpose(0, 2, 1) / np.sqrt(dh))   # (heads, n, n)
+# Concatenate the heads back together
 ctx = (att @ V).transpose(1, 0, 2).reshape(n, d_model)  # concat heads
+# The final output projection mixes the heads
 out = ctx @ Wo
 print("attention per head:", att.shape)
-print("output:", out.shape)`,p:`nn.MultiheadAttention(embed_dim=8, num_heads=2, batch_first=True)`},
+print("output:", out.shape)`,p:`# Built-in multi-head attention
+nn.MultiheadAttention(embed_dim=8, num_heads=2, batch_first=True)`},
 {g:"03 · Large language models",t:"The transformer block",e:"A transformer block = attention + feed-forward network, each wrapped with layer normalization and a residual (skip) connection. Stack dozens of these blocks and you have an LLM.",tip:"Residual connections let gradients flow through very deep stacks.",r:"x = x + Attention(LN(x)); x = x + FFN(LN(x))",m:"GPT, Llama and Claude-style models are stacks of such blocks.",c:`import numpy as np
 rng = np.random.default_rng(0)
 n, d = 5, 8
 
+# LayerNorm normalizes each token's vector; GELU is a smooth activation
 def layernorm(x): return (x - x.mean(-1, keepdims=True)) / (x.std(-1, keepdims=True) + 1e-5)
 def softmax(x):
     e = np.exp(x - x.max(-1, keepdims=True)); return e / e.sum(-1, keepdims=True)
 gelu = lambda x: 0.5 * x * (1 + np.tanh(0.79788 * (x + 0.044715 * x**3)))
 
+# Attention weights, then feed-forward (FFN) weights below
 Wq, Wk, Wv, Wo = (rng.normal(size=(d, d)) * 0.3 for _ in range(4))
 W1 = rng.normal(size=(d, 4 * d)) * 0.3; W2 = rng.normal(size=(4 * d, d)) * 0.3
+# Causal mask: block attention to future tokens
 mask = np.triu(np.full((n, n), -1e9), 1)
 
+# One transformer block = attention + FFN, each wrapped in a residual connection
 def block(x):
     h = layernorm(x)
     a = softmax((h @ Wq) @ (h @ Wk).T / np.sqrt(d) + mask) @ (h @ Wv) @ Wo
@@ -508,39 +671,49 @@ def block(x):
     x = x + gelu(layernorm(x) @ W1) @ W2        # residual 2 (FFN)
     return x
 
+# 5 random token vectors
 x = rng.normal(size=(n, d))
+# Real models stack dozens of blocks
 for layer in range(3):
     x = block(x)
-print("after 3 blocks:", x.shape)`,p:`nn.TransformerEncoderLayer(d_model=8, nhead=2, batch_first=True)`},
+print("after 3 blocks:", x.shape)`,p:`# A full transformer layer in one line
+nn.TransformerEncoderLayer(d_model=8, nhead=2, batch_first=True)`},
 {g:"03 · Large language models",t:"A tiny language model (bigram)",e:"A language model predicts the next token from context. The simplest one counts which word follows which (a bigram model). LLMs do the same job — predict the next token — but with billions of learned parameters and long context.",tip:"Add more text to the corpus and the generated sentences improve.",r:"Language modeling = predict the next token.",m:"Everything an LLM does comes from next-token prediction at scale.",c:`import random
 from collections import defaultdict, Counter
 
+# A tiny training text
 corpus = """the cat sat on the mat . the dog sat on the rug .
 the cat saw the dog . the dog saw the cat ."""
 words = corpus.split()
 
+# Count which word follows which (the 'model' is just this table)
 counts = defaultdict(Counter)
 for a, b in zip(words, words[1:]):
     counts[a][b] += 1
 
 print("after 'the':", dict(counts["the"]))
 
+# Generate text: repeatedly sample the next word from the counts
 random.seed(3)
 word, out = "the", ["the"]
 for _ in range(10):
     nxt = counts[word]
     word = random.choices(list(nxt), weights=nxt.values())[0]
     out.append(word)
-print(" ".join(out))`,p:`from transformers import pipeline
+print(" ".join(out))`,p:`# pip install transformers torch
+# A real pre-trained language model
+from transformers import pipeline
 gen = pipeline("text-generation", model="gpt2")
 print(gen("The cat", max_new_tokens=10))`},
 {g:"03 · Large language models",t:"Sampling: temperature, top-k, top-p",e:"The model outputs a probability for each possible next token. How we pick one is decoding. Low temperature = predictable; high = creative. Top-k keeps the k likeliest tokens; top-p keeps the smallest set whose probabilities add up to p.",tip:"Temperature 0 (greedy) always picks the top token.",r:"Temperature divides the logits before softmax.",m:"Use low temperature for facts/code, higher for brainstorming.",c:`import numpy as np
+# Pretend the model scored 5 candidate next words
 vocab = ["cat", "dog", "pizza", "car", "moon"]
 logits = np.array([3.0, 2.5, 1.0, 0.5, 0.0])
 
 def softmax(z):
     e = np.exp(z - z.max()); return e / e.sum()
 
+# Temperature: low = confident and predictable, high = random and creative
 for T in [0.2, 1.0, 2.0]:
     print(f"T={T}:", dict(zip(vocab, softmax(logits / T).round(3))))
 
@@ -553,7 +726,8 @@ print("top-k=2:", dict(zip(vocab, pk.round(3))))
 order = np.argsort(p)[::-1]; cum = np.cumsum(p[order])
 cut = order[:np.searchsorted(cum, 0.9) + 1]
 pp = np.zeros_like(p); pp[cut] = p[cut]; pp /= pp.sum()
-print("top-p=0.9:", dict(zip(vocab, pp.round(3))))`,p:`model.generate(**inputs, do_sample=True,
+print("top-p=0.9:", dict(zip(vocab, pp.round(3))))`,p:`# Sampling options when generating text
+model.generate(**inputs, do_sample=True,
                temperature=0.7, top_k=50, top_p=0.9)`},
 {g:"03 · Large language models",t:"Perplexity",e:"Perplexity measures how 'surprised' a language model is by real text: lower is better. It is the exponential of the average cross-entropy (negative log-probability) per token.",tip:"A perplexity of 10 means the model is as unsure as choosing among ~10 equally likely tokens.",r:"perplexity = exp(average negative log-likelihood)",m:"Compare perplexity only between models with the same tokenizer and data.",c:`import numpy as np
 
@@ -561,22 +735,29 @@ print("top-p=0.9:", dict(zip(vocab, pp.round(3))))`,p:`model.generate(**inputs, 
 probs_good = np.array([0.6, 0.5, 0.7, 0.4])
 probs_bad  = np.array([0.1, 0.05, 0.2, 0.1])
 
+# Perplexity = exp(average negative log probability): how many choices the model is torn between
 ppl = lambda p: np.exp(-np.mean(np.log(p)))
 print("good model perplexity:", round(ppl(probs_good), 2))
 print("bad  model perplexity:", round(ppl(probs_bad), 2))`},
-{g:"03 · Large language models",t:"Prompts & chat templates",e:"LLMs are controlled by text. A chat is formatted into a single sequence with roles (system, user, assistant). Few-shot prompting shows examples inside the prompt so the model imitates the pattern — no training needed.",tip:"Clear instructions + examples + desired format = better answers.",r:"Prompt = instructions + context + examples + question.",m:"Prompting is the cheapest way to adapt an LLM.",c:`system = "You are a helpful sentiment classifier. Answer with one word."
+{g:"03 · Large language models",t:"Prompts & chat templates",e:"LLMs are controlled by text. A chat is formatted into a single sequence with roles (system, user, assistant). Few-shot prompting shows examples inside the prompt so the model imitates the pattern — no training needed.",tip:"Clear instructions + examples + desired format = better answers.",r:"Prompt = instructions + context + examples + question.",m:"Prompting is the cheapest way to adapt an LLM.",c:`# System prompt sets the role; the examples teach the format (few-shot prompting)
+system = "You are a helpful sentiment classifier. Answer with one word."
 examples = [("I love this phone!", "positive"),
             ("Battery died in an hour.", "negative")]
 question = "The screen is gorgeous."
 
+# Build the chat as a list of role/content messages
 messages = [{"role": "system", "content": system}]
+# Each example is a user turn followed by the ideal assistant answer
 for text, label in examples:
     messages.append({"role": "user", "content": text})
     messages.append({"role": "assistant", "content": label})
 messages.append({"role": "user", "content": question})
 
+# This is exactly what gets sent to the model
 for m in messages:
-    print(f"[{m['role']}] {m['content']}")`,p:`import anthropic
+    print(f"[{m['role']}] {m['content']}")`,p:`# pip install anthropic
+# Needs the ANTHROPIC_API_KEY environment variable
+import anthropic
 client = anthropic.Anthropic()
 reply = client.messages.create(
     model="claude-sonnet-5-5", max_tokens=100,
@@ -585,6 +766,7 @@ print(reply.content[0].text)`},
 {g:"03 · Large language models",t:"RAG: retrieval-augmented generation",e:"LLMs don't know your private documents. RAG retrieves the most relevant passages for a question (using embeddings or TF-IDF) and pastes them into the prompt, so the model answers from real sources and hallucinates less.",tip:"Here TF-IDF + cosine similarity stands in for a neural embedding model.",r:"RAG = retrieve relevant chunks → add to prompt → generate.",m:"Good retrieval matters more than a bigger model.",c:`from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+# Our small knowledge base
 docs = [
     "Our refund policy allows returns within 30 days of purchase.",
     "Shipping takes 3 to 5 business days within the country.",
@@ -592,42 +774,56 @@ docs = [
 ]
 question = "How long do I have to return an item?"
 
+# TF-IDF turns text into numeric vectors
 vec = TfidfVectorizer().fit(docs + [question])
+# Cosine similarity between the question and every document
 sims = cosine_similarity(vec.transform([question]), vec.transform(docs))[0]
 best = sims.argmax()
 print("similarities:", sims.round(2))
 print("retrieved:", docs[best])
 
+# Stuff the retrieved text into the prompt so the LLM answers from facts, not memory
 prompt = f"Answer using only this context:\\n{docs[best]}\\n\\nQuestion: {question}"
-print("\\n--- prompt sent to the LLM ---\\n" + prompt)`,p:`# embeddings + vector DB (FAISS / Chroma / pgvector)
+print("\\n--- prompt sent to the LLM ---\\n" + prompt)`,p:`# A real RAG stack: embed the documents, store them in a vector database, search by similarity
+# embeddings + vector DB (FAISS / Chroma / pgvector)
 hits = vector_store.similarity_search(question, k=3)`},
 {g:"03 · Large language models",t:"Fine-tuning & LoRA",e:"Fine-tuning adapts a pretrained model to your task. Full fine-tuning updates every weight — expensive. LoRA freezes the big weight matrix W and trains two tiny matrices A and B whose product is a low-rank update, cutting trainable parameters dramatically.",tip:"With rank r=4 on a 512×512 matrix we train under 2% of the parameters.",r:"W' = W + B·A, where A and B are small.",m:"LoRA/QLoRA make fine-tuning feasible on a single GPU.",c:`import numpy as np
 rng = np.random.default_rng(0)
 
+# d x d weight matrix; r is the small adapter rank
 d, r = 512, 4
 W = rng.normal(size=(d, d))              # frozen pretrained weights
 A = rng.normal(size=(r, d)) * 0.01       # trainable
 B = np.zeros((d, r))                     # trainable (starts at 0)
 
+# Effective weights = frozen W + low-rank update B @ A
 W_eff = W + B @ A
+# We train only a tiny fraction of the parameters
 print("full fine-tune params :", W.size)
 print("LoRA trainable params :", A.size + B.size)
 print(f"fraction trained      : {(A.size + B.size) / W.size:.2%}")
-print("output unchanged at start:", np.allclose(W, W_eff))`,p:`from peft import LoraConfig, get_peft_model
+print("output unchanged at start:", np.allclose(W, W_eff))`,p:`# pip install peft
+# LoRA adapters on a pre-trained model
+from peft import LoraConfig, get_peft_model
 model = get_peft_model(base, LoraConfig(r=8, lora_alpha=16,
                                         target_modules=["q_proj","v_proj"]))`},
 {g:"03 · Large language models",t:"Quantization",e:"Quantization stores weights with fewer bits (for example 8-bit integers instead of 32-bit floats) to shrink model size and speed up inference, at the cost of a small rounding error.",tip:"4-bit quantization lets 7B-parameter models run on consumer GPUs.",r:"Quantization = fewer bits per weight → smaller & faster models.",m:"Memory ≈ parameters × bytes per parameter.",c:`import numpy as np
 rng = np.random.default_rng(0)
 w = rng.normal(size=1000).astype(np.float32)
 
+# Map the largest weight to 127 (the int8 range is -128..127)
 scale = np.abs(w).max() / 127
 q = np.round(w / scale).astype(np.int8)     # quantize to int8
 w_hat = q.astype(np.float32) * scale        # dequantize
 
+# 4x smaller storage for a small accuracy loss
 print("float32 size:", w.nbytes, "bytes")
 print("int8 size   :", q.nbytes, "bytes")
 print("mean abs error:", round(float(np.abs(w - w_hat).mean()), 5))
-print("7B model fp16 ~", 7e9 * 2 / 1e9, "GB;  int4 ~", 7e9 * 0.5 / 1e9, "GB")`,p:`from transformers import BitsAndBytesConfig
+# Memory estimate for a 7-billion-parameter model
+print("7B model fp16 ~", 7e9 * 2 / 1e9, "GB;  int4 ~", 7e9 * 0.5 / 1e9, "GB")`,p:`# pip install bitsandbytes transformers
+# Load a model in 4-bit to save memory
+from transformers import BitsAndBytesConfig
 cfg = BitsAndBytesConfig(load_in_4bit=True)`},
 {g:"03 · Large language models",t:"KV cache & context window",e:"While generating, the keys and values of earlier tokens never change, so they are cached instead of recomputed. This makes each new token cheap — but the cache grows with context length, which is why long contexts need lots of memory.",tip:"Compare computing everything every step against reusing cached work.",r:"Cache K and V; compute only the new token's Q, K, V.",m:"Context window = maximum tokens the model can attend to.",c:`n_tokens = 1000
 # Without cache: every step recomputes attention for ALL tokens so far
@@ -635,6 +831,7 @@ no_cache = sum(t for t in range(1, n_tokens + 1))
 # With cache: each step processes only the 1 new token (attends to cached K,V)
 with_cache = n_tokens
 
+# Compare the amount of work
 print("token-passes without cache:", no_cache)
 print("token-passes with cache   :", with_cache)
 print(f"speedup ~{no_cache / with_cache:.0f}x")
@@ -645,6 +842,7 @@ mem = 2 * layers * heads * hd * n_tokens * bytes_
 print(f"KV cache for {n_tokens} tokens ~ {mem / 1e6:.0f} MB")`},
 {g:"03 · Large language models",t:"Calling an LLM API",e:"In production you usually call a hosted model through an API: send messages, get text back. The browser can't make this call safely (it would expose your key), so this lesson builds the request and shows the real code.",tip:"Never put API keys in front-end code or commit them to git; read them from environment variables.",r:"API call = model + messages + parameters → response.",m:"Control cost with max_tokens, caching and concise prompts.",c:`import json
 
+# Everything the API needs: model, limits, system prompt and the conversation
 request = {
     "model": "claude-sonnet-5-5",
     "max_tokens": 200,
@@ -652,11 +850,14 @@ request = {
     "system": "You are a concise ML tutor.",
     "messages": [{"role": "user", "content": "Explain overfitting in one sentence."}],
 }
-print(json.dumps(request, indent=2))`,p:`import anthropic            # pip install anthropic
+# Show the request as the JSON that would be sent
+print(json.dumps(request, indent=2))`,p:`# Same request, sent for real
+import anthropic            # pip install anthropic
 client = anthropic.Anthropic()   # reads ANTHROPIC_API_KEY
 resp = client.messages.create(**request)
 print(resp.content[0].text)`},
-{g:"03 · Large language models",t:"Evaluating LLM outputs",e:"LLM answers need testing too. Start with a small set of questions with known answers and a scoring rule (exact match, keyword check, or an LLM judge). Track the score as you change prompts or models.",tip:"A tiny evaluation set you actually run beats a big one you never do.",r:"Define success → build test cases → score → iterate.",m:"If you can't measure it, you can't improve it.",c:`tests = [
+{g:"03 · Large language models",t:"Evaluating LLM outputs",e:"LLM answers need testing too. Start with a small set of questions with known answers and a scoring rule (exact match, keyword check, or an LLM judge). Track the score as you change prompts or models.",tip:"A tiny evaluation set you actually run beats a big one you never do.",r:"Define success → build test cases → score → iterate.",m:"If you can't measure it, you can't improve it.",c:`# Test cases: a question plus a word the correct answer must contain
+tests = [
     {"q": "Capital of France?",  "expect": "paris"},
     {"q": "2 + 2?",              "expect": "4"},
     {"q": "Largest planet?",     "expect": "jupiter"},
@@ -664,6 +865,7 @@ print(resp.content[0].text)`},
 # pretend these came back from a model
 answers = ["The capital is Paris.", "2 + 2 = 4", "Saturn"]
 
+# Score each answer with a simple rule: does it contain the expected text?
 passed = 0
 for t, a in zip(tests, answers):
     ok = t["expect"] in a.lower()
@@ -672,6 +874,8 @@ for t, a in zip(tests, answers):
 print(f"score: {passed}/{len(tests)}")`},
 /* ---------------- 04 LangChain · LangGraph · LangSmith ---------------- */
 {g:"04 · LangChain · LangGraph · LangSmith",t:"LangChain: prompts, models & chains (LCEL)",e:"LangChain lets you snap small steps together with the | (pipe) operator: a prompt template fills in variables, a model generates text, and an output parser cleans the result. Every step is a 'Runnable' with the same methods (invoke, batch, stream), so any step can be swapped. Below we rebuild the pipe idea in 15 lines so you can see there is no magic.",tip:"Change the chain order or add a fourth step (for example an uppercase parser) and re-run.",r:"chain = prompt | model | parser — each piece is a Runnable with invoke() and batch().",m:"LCEL = LangChain Expression Language: compose steps with |.",c:`# A tiny re-creation of LangChain's pipe operator (LCEL)
+# Every step exposes invoke(); '
+# ' glues two steps into one new Runnable
 class Runnable:
     def __init__(self, fn, name):
         self.fn, self.name = fn, name
@@ -683,13 +887,16 @@ class Runnable:
         return Runnable(lambda x: other.invoke(self.invoke(x)),
                         self.name + " | " + other.name)
 
+# Step 1: fill a template. Step 2: a fake model. Step 3: clean the text
 prompt = Runnable(lambda d: f"Explain {d['topic']} to a {d['level']}.", "prompt")
 fake_llm = Runnable(lambda text: f"<model> Sure! ({text})", "llm")
 parser = Runnable(lambda s: s.replace("<model> ", ""), "parser")
 
+# Compose the three steps with the pipe operator
 chain = prompt | fake_llm | parser
 print("chain :", chain.name)
 print("invoke:", chain.invoke({"topic": "overfitting", "level": "10-year-old"}))
+# batch() runs the same chain on many inputs
 print("batch :", chain.batch([
     {"topic": "KV cache", "level": "student"},
     {"topic": "RAG", "level": "manager"},
@@ -725,6 +932,7 @@ def get_weather(city: str) -> str:
     """Get the weather for a city."""
     return f"It's sunny in {city}."
 
+# Registry the agent uses to find a tool by name
 TOOLS = {t.__name__: t for t in (add, get_weather)}
 for t in TOOLS.values():
     print("tool spec:", json.dumps(t.spec))
@@ -737,6 +945,7 @@ def fake_model(messages):
     return {"text": "Final answer -> " + last["content"]}
 
 messages = [{"role": "user", "content": "Weather in Dallas?"}]
+# Agent loop: ask model -> run tool if requested -> feed the result back -> repeat
 while True:
     reply = fake_model(messages)
     if "tool_call" in reply:
@@ -764,6 +973,7 @@ result = agent.invoke({"messages": [{"role": "user", "content": "Weather in Dall
 print(result["messages"][-1].content)`},
 {g:"04 · LangChain · LangGraph · LangSmith",t:"LangGraph: state, nodes & conditional edges",e:"LangGraph models a workflow as a graph. A shared state (a dict) flows through nodes (functions that return a partial update). Normal edges say what runs next; conditional edges call a router function that looks at the state and picks the next node. That is how you build loops such as write → review → write again until good enough.",tip:"Change the score threshold in route() and watch how many loops it takes.",r:"LangGraph = state + nodes + edges (+ conditional edges for loops and branches).",m:"Nodes return updates, not the whole state; the graph merges them.",c:`START, END = "__start__", "__end__"
 
+# A mini LangGraph: nodes (functions), edges (what runs next), shared state (a dict)
 class StateGraph:
     def __init__(self):
         self.nodes, self.edges, self.routers = {}, {}, {}
@@ -784,10 +994,13 @@ class StateGraph:
                 node = self.edges[node]
         return state
 
+# Nodes read the state and return only what changed
 def write(s):  return {"draft": s["draft"] + " more detail.", "tries": s["tries"] + 1}
 def review(s): return {"score": min(10, len(s["draft"]) // 10)}
+# Router: decide whether to loop back or finish
 def route(s):  return "done" if s["score"] >= 5 or s["tries"] >= 4 else "again"
 
+# Build the graph
 g = StateGraph()
 g.add_node("write", write)
 g.add_node("review", review)
@@ -796,6 +1009,7 @@ g.add_edge("write", "review")
 g.add_conditional_edges("review", route, {"again": "write", "done": END})
 app = g.compile()
 
+# Run it; each step prints the state so you can follow the loop
 final = app.invoke({"draft": "Draft:", "score": 0, "tries": 0})
 print("FINAL:", final["tries"], "tries, score", final["score"])`,p:`# pip install langgraph
 from typing import TypedDict
@@ -828,6 +1042,7 @@ print(app.invoke({"draft": "Draft:", "score": 0, "tries": 0}))`},
     def save(self, thread_id, state):
         self.store[thread_id] = state
 
+# The 'model': answers using the whole saved message history
 def chat_node(state):
     msgs = state["messages"]
     names = [m["content"].split("I'm ")[1] for m in msgs if "I'm " in m["content"]]
@@ -838,6 +1053,7 @@ def chat_node(state):
         reply = "Nice to meet you!"
     return {"messages": msgs + [{"role": "assistant", "content": reply}]}
 
+# invoke() = load saved state -> add user message -> run node -> save
 class App:
     def __init__(self, checkpointer):
         self.cp = checkpointer
@@ -848,6 +1064,7 @@ class App:
         self.cp.save(thread_id, state)                        # checkpoint
         return state["messages"][-1]["content"]
 
+# Same thread_id = shared memory; a new thread_id = fresh start
 app = App(Checkpointer())
 print("thread-1:", app.invoke("Hi, I'm Srini", "thread-1"))
 print("thread-1:", app.invoke("What is my name?", "thread-1"))
@@ -877,6 +1094,7 @@ print(out["messages"][-1].content)      # remembers, because same thread_id`},
 RUNS = []          # what LangSmith would store as a trace tree
 _depth = [0]
 
+# Decorator that records the name, depth, output and time of every call
 def traceable(fn):
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
@@ -904,17 +1122,22 @@ def generate(q, docs):
 def pipeline(q):
     return generate(q, retrieve(q))
 
+# Run the pipeline; nested calls become child runs in the trace tree
 pipeline("kv cache")
 for r in RUNS:
     print("  " * r["depth"] + f"{r['name']}  ({r['ms']} ms)  ->  {r['output']}")
 
 # Evaluation = dataset + target function + evaluator
+# Test cases: (question, expected answer)
 dataset = [("2+2", "4"), ("capital of France", "paris"), ("3*3", "9")]
+# The app under test (the 3rd answer is wrong on purpose)
 def target(q):
     return {"2+2": "4", "capital of France": "Paris", "3*3": "6"}[q]
+# Evaluator: scores one output against the reference
 def correct(output, reference):
     return output.lower() == reference
 
+# Experiment = run the target on every example and score it
 scores = [correct(target(q), ref) for q, ref in dataset]
 print("experiment score:", sum(scores), "/", len(scores))`,p:`# pip install langsmith
 # export LANGSMITH_TRACING=true
@@ -943,6 +1166,7 @@ files = {"calc.py": """def add(a, b):
     return a - b
 """}
 
+# Our 'test suite': load calc.py and check add(2, 3)
 def run_tests():
     ns = {}
     exec(files["calc.py"], ns)
@@ -955,6 +1179,7 @@ def edit(path, old, new):
     files[path] = files[path].replace(old, new)
     return "edited " + path
 
+# The tools Claude Code can use: Read, Edit and Bash
 TOOLS = {"Read": read, "Edit": edit, "Bash": lambda cmd: run_tests()}
 
 def fake_claude(history):
@@ -966,6 +1191,7 @@ def fake_claude(history):
     if last.startswith("edited"):return ("Bash", ("pytest",))
     return ("DONE", ())
 
+# The loop: decide -> act -> observe -> repeat until DONE
 history = ["Fix the failing test in calc.py"]
 for step in range(1, 8):
     action, args = fake_claude(history)
@@ -984,6 +1210,7 @@ claude                                   # interactive session
 claude -p "explain what this repo does"  # one-shot, non-interactive`},
 {g:"05 · Claude Code",t:"Claude Code memory: CLAUDE.md",e:"CLAUDE.md is a plain markdown file Claude Code reads at the start of every session, so you do not repeat yourself: build and test commands, code style, project rules. Memory is layered: your personal file in ~/.claude/ plus the project file, and a file can pull in other files with @path imports. This lesson loads and merges them the way Claude Code does.",tip:"Add a new @import inside docs/naming.md and watch it get inlined too.",r:"CLAUDE.md = instructions that load every session; keep it short and specific.",m:"Everything in memory costs tokens every time, so only keep what you would repeat anyway.",c:`import re
 
+# Pretend file system: personal memory, project memory and the files they import
 FILES = {
     "~/.claude/CLAUDE.md": """# Personal preferences
 - Explain changes briefly.
@@ -1001,6 +1228,7 @@ FILES = {
 """,
 }
 
+# Load a file and replace each @path import with that file's content
 def load(path, depth=0, seen=None):
     seen = seen if seen is not None else set()
     if path in seen or depth > 5 or path not in FILES:     # guard against loops
@@ -1014,6 +1242,7 @@ order = ["~/.claude/CLAUDE.md", "./CLAUDE.md"]      # personal first, then proje
 memory = chr(10).join(load(p) for p in order)
 print(memory)
 print("-" * 30)
+# Memory costs tokens in every session, so keep it short
 print("characters:", len(memory), "| roughly", len(memory) // 4, "tokens loaded every session")`,p:`# File: CLAUDE.md   (project root; loaded at the start of every session)
 # Personal version lives at ~/.claude/CLAUDE.md
 
@@ -1046,6 +1275,7 @@ description: Write and explain SQL queries for databases and tables.
 2. Write the query, then explain each clause.
 """
 
+# Split the '---' frontmatter (name, description) from the instructions body
 def parse(md):
     _, front, body = md.split("---", 2)
     meta = {}
@@ -1054,12 +1284,14 @@ def parse(md):
         meta[k.strip()] = v.strip()
     return meta, body.strip()
 
+# Level 1: only name + description stay in context
 skills = [parse(PR_MD), parse(SQL_MD)]
 
 print("ALWAYS IN CONTEXT (name + description only):")
 for meta, body in skills:
     print(f"- {meta['name']}: {meta['description']}")
 
+# Ignore filler words when matching a request to a description
 STOP = {"the", "a", "is", "of", "for", "and", "to", "you", "can", "this", "use", "when", "asked", "what"}
 def words(t):
     return {w.strip(".,?()").lower() for w in t.split()} - STOP
@@ -1070,6 +1302,7 @@ def pick(request):
     return best if overlap >= 2 else None
 
 print()
+# Level 2: load the full body only when a request matches
 for req in ["Can you review this PR for bugs?", "What is the capital of France?"]:
     s = pick(req)
     if s:
@@ -1100,11 +1333,13 @@ def block_rm(event):
 def run_formatter(event):
     return 0, "formatted " + event["tool_input"]["file_path"]
 
+# Settings: which hook runs for which event and tool (matcher is a regex)
 HOOKS = {
     "PreToolUse":  [("Bash", block_rm)],
     "PostToolUse": [("Edit|Write", run_formatter)],
 }
 
+# Claude Code's side: build the JSON event, run matching hooks, honour exit code 2
 def fire(event_name, tool, tool_input):
     event = {"hook_event_name": event_name, "tool_name": tool, "tool_input": tool_input}
     payload = json.dumps(event)                    # what a real hook reads on stdin
@@ -1116,6 +1351,7 @@ def fire(event_name, tool, tool_input):
                 return "BLOCKED"
     return "ALLOWED"
 
+# Try a safe command, a dangerous one, and a post-edit hook
 print(fire("PreToolUse", "Bash", {"command": "ls -la"}))
 print(fire("PreToolUse", "Bash", {"command": "rm -rf /tmp/data"}))
 print(fire("PostToolUse", "Edit", {"file_path": "app.py"}))`,p:`# File: .claude/settings.json
@@ -1155,6 +1391,7 @@ model: sonnet
 You are a senior reviewer. List bugs first, then style issues.
 """
 
+# Read the frontmatter (settings) and the body (the actual prompt) of a markdown file
 def parse(md):
     _, front, body = md.split("---", 2)
     meta = {}
@@ -1164,11 +1401,13 @@ def parse(md):
     return meta, body.strip()
 
 meta, body = parse(COMMAND_MD)
+# What the user types
 typed = "/fix-issue 123"
 name, _, arg = typed[1:].partition(" ")
 print("command   :", name, "|", meta["description"])
 print("expanded  :", body.replace("$ARGUMENTS", arg))
 print()
+# Subagent definition: its own prompt, limited tools and its own model
 agent, instructions = parse(AGENT_MD)
 print("subagent  :", agent["name"], "| tools:", agent["tools"], "| model:", agent["model"])
 print("own prompt:", instructions)
@@ -1194,6 +1433,7 @@ You are a senior reviewer. List bugs first, then style issues.
 def add(a, b):
     return a + b
 
+# Server side: the tools this MCP server offers
 SERVER_TOOLS = {
     "add": {
         "fn": add,
@@ -1222,6 +1462,7 @@ def handle(req):
 # The client side (Claude Code): discover tools, then call one
 r1 = handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
 print("discovered:", [t["name"] for t in r1["result"]["tools"]])
+# tools/call runs the tool and returns content blocks
 r2 = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
              "params": {"name": "add", "arguments": {"a": 2, "b": 40}}})
 print(json.dumps(r2))`,p:`# 1) A real MCP server (pip install mcp)  -> server.py
@@ -1246,12 +1487,14 @@ if __name__ == "__main__":
 #    > use the calc tool to add 2 and 40`},
 {g:"05 · Claude Code",t:"Claude Code permissions & settings",e:"Claude Code asks before it does risky things. You tune that in settings.json with three lists: allow (run without asking), ask (always confirm) and deny (never allowed, even if asked). Rules look like Tool(pattern). A deny rule always beats an allow rule. Settings files stack: personal, project, and shared team settings.",tip:"Add Bash(rm:*) to deny, then test rm -rf build again.",r:"deny beats ask beats allow; anything unmatched asks you.",m:"Allow the safe, frequent commands (tests, git diff); deny secrets and network calls you do not want.",c:`import fnmatch
 
+# The same three lists you put in .claude/settings.json
 SETTINGS = {"permissions": {
     "allow": ["Bash(npm run test:*)", "Bash(git diff:*)", "Read(./src/**)"],
     "ask":   ["Bash(git push:*)"],
     "deny":  ["Read(./.env)", "Bash(curl:*)"],
 }}
 
+# Does a rule like Bash(npm run test:*) match this tool call?
 def matches(rule, tool, arg):
     r_tool, _, rest = rule.partition("(")
     if r_tool != tool:
@@ -1267,6 +1510,7 @@ def decide(tool, arg):
             return level
     return "ask"                            # default: ask the user
 
+# Try some tool calls and see the decision
 tests = [
     ("Bash", "npm run test:unit"),
     ("Bash", "git push origin main"),
@@ -1291,6 +1535,7 @@ for tool, arg in tests:
 # Manage rules interactively with:  /permissions`},
 {g:"05 · Claude Code",t:"Claude Agent SDK: Claude Code as a library",e:"The Claude Agent SDK gives you the same agent loop, tools, hooks and MCP support as Claude Code, but as Python (or TypeScript) code you can embed in your own apps and pipelines. You call query() with a prompt and options, and receive an async stream of messages: assistant text, tool uses, and a final result message with cost. Below is a stand-in stream so you can practice reading it.",tip:"Remove 'Read' from allowed_tools and watch the tool-use message disappear.",r:"query(prompt, options) -> async stream of messages ending in a ResultMessage.",m:"Restrict allowed_tools and permission_mode for any agent you run unattended.",c:`import asyncio
 
+# Message types the SDK streams back (simplified)
 class AssistantMessage:
     def __init__(self, text):
         self.text = text
@@ -1312,6 +1557,7 @@ async def query(prompt, allowed_tools):
     yield AssistantMessage("Found 1 bug on line 3.")
     yield ResultMessage("1 bug: off-by-one in loop", 0.0123)
 
+# Consume the stream with 'async for' and react to each message type
 async def main():
     async for msg in query("Review app.py", allowed_tools=["Read", "Grep"]):
         kind = type(msg).__name__
@@ -1322,6 +1568,7 @@ async def main():
         else:
             print(kind, "->", msg.result, f"(cost: {msg.total_cost_usd} USD)")
 
+# Top-level await works here; in a .py file use asyncio.run(main())
 await main()`,p:`# pip install claude-agent-sdk   (needs ANTHROPIC_API_KEY)
 import asyncio
 from claude_agent_sdk import (query, ClaudeAgentOptions, HookMatcher,
@@ -1377,13 +1624,16 @@ def get_weather(city):
 
 TOOLS = {"get_weather": get_weather}
 
+# Conversation history we send on every call
 messages = [{"role": "user", "content": "Weather in Dallas?"}]
+# Loop until Claude stops asking for tools (stop_reason != 'tool_use')
 while True:
     resp = fake_create(model="claude-sonnet-5-5", max_tokens=500, messages=messages)
     messages.append({"role": "assistant", "content": resp["content"]})
     if resp["stop_reason"] != "tool_use":
         print("FINAL:", resp["content"][0]["text"])
         break
+    # Run every requested tool, then send the results back as tool_result blocks
     results = []
     for block in resp["content"]:
         if block["type"] == "tool_use":
@@ -1427,6 +1677,7 @@ print(resp.content[0].text)
 # system=[{"type": "text", "text": LONG_TEXT, "cache_control": {"type": "ephemeral"}}]`},
 {g:"05 · Claude Code",t:"Claude Code headless mode & CI",e:"With -p (print mode) Claude Code runs once without a chat window, which makes it scriptable: pipe in a prompt, get text or JSON out, and use the exit status in CI. Add --output-format json for machine-readable results (answer, cost, turns), --allowedTools to limit what it may do, and --max-turns to cap the work. A GitHub Action can run the same thing on every pull request.",tip:"Lower the budget in ci_gate to 0.01 and watch the CI step fail.",r:"claude -p = scriptable Claude. JSON output + exit code = CI-friendly.",m:"In CI always limit tools, turns and cost; there is no human to approve prompts.",c:`import json, shlex
 
+# Build a safely quoted command line for headless (print) mode
 def build_cmd(prompt, tools, max_turns=3):
     parts = ["claude", "-p", prompt, "--output-format", "json",
              "--allowedTools", ",".join(tools), "--max-turns", str(max_turns)]
@@ -1438,6 +1689,7 @@ print(build_cmd("Summarize the failing tests", ["Read", "Grep", "Bash(pytest:*)"
 sample = '{"type":"result","subtype":"success","is_error":false,"result":"2 tests fail: test_add, test_sub","total_cost_usd":0.0214,"num_turns":3,"session_id":"abc123"}'
 res = json.loads(sample)
 
+# CI rule: fail the job on error, or when the cost goes over budget
 def ci_gate(res, budget=0.05):
     if res["is_error"]:
         return 1, "agent errored"
@@ -1475,6 +1727,34 @@ jobs:
 ];
 let current=0, pyodide=null, loading=null;
 const $=id=>document.getElementById(id);
+/* ---- where each lesson lives in the GitHub repo (matches build_assets.py) ---- */
+const REPO="srinipusuluri/ml_dl_llm_in_python_classroom";
+const DIRS={"01":"01_machine_learning","02":"02_deep_learning","03":"03_large_language_models","04":"04_langchain_langgraph_langsmith","05":"05_claude_code"};
+const NORUN=[]; /* lesson numbers that cannot run in the browser (none right now: all 60 were tested in Pyodide) */
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+const fileBase=i=>DIRS[lessons[i].g.slice(0,2)]+"/"+String(i+1).padStart(2,"0")+"_"+slug(lessons[i].t);
+const colabUrl=i=>`https://colab.research.google.com/github/${REPO}/blob/main/notebooks/${fileBase(i)}.ipynb`;
+const vscodeUrl=i=>`https://vscode.dev/github/${REPO}/blob/main/${fileBase(i)}.py`;
+const MSG_DEFAULT="<b>Prefer your own Python?</b> Open this lesson as a ready-to-run notebook in Google Colab (free, nothing to install), or copy the code. If Colab is blocked on your network, open it in VS Code (web) to read and edit it.";
+function elsewhere(msg,alert){$("elsewhereMsg").innerHTML=msg;$("elsewhere").classList.toggle("alert",!!alert);}
+/* ---- purple comments: highlighted <pre> sits behind the transparent textarea ---- */
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const TOK=/(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fFrRbB]{0,2}"(?:[^"\\\n]|\\.)*"|[fFrRbB]{0,2}'(?:[^'\\\n]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(def|class|import|from|as|for|in|if|elif|else|while|return|lambda|with|try|except|finally|raise|yield|await|async|pass|break|continue|and|or|not|is|None|True|False)\b/g;
+function paint(){
+ const src=$("code").value;let out="",last=0,m;TOK.lastIndex=0;
+ while((m=TOK.exec(src))){
+  out+=esc(src.slice(last,m.index));
+  const cls=m[1]?"comment":m[2]?"tk-str":m[3]?"tk-num":"tk-kw";
+  out+=`<span class="${cls}">${esc(m[0])}</span>`;last=m.index+m[0].length;
+ }
+ $("hl").innerHTML=out+esc(src.slice(last))+"\n";
+ $("hl").scrollTop=$("code").scrollTop;$("hl").scrollLeft=$("code").scrollLeft;
+}
+async function copyText(text,btn){
+ try{await navigator.clipboard.writeText(text);}
+ catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(_){}t.remove();}
+ const old=btn.textContent;btn.textContent="✅ Copied!";setTimeout(()=>btn.textContent=old,1600);
+}
 function renderNav(filter=""){
  const nav=$("nav");nav.innerHTML="";let last="";
  lessons.forEach((l,i)=>{
@@ -1490,7 +1770,10 @@ function show(i){
  $("gtag").textContent=l.g;$("title").textContent=l.t;
  $("subtitle").textContent=`Lesson ${current+1} of ${lessons.length}. Read, edit the code, run it, then continue.`;
  $("explanation").textContent=l.e;$("tip").textContent="💡 Tip: "+l.tip;
- $("code").value=l.c;$("output").textContent="Press “Run this code”.";$("remember").textContent=l.m;
+ $("code").value=l.c;paint();$("output").textContent="Press “Run this code”.";$("remember").textContent=l.m;
+ $("colab").href=$("colab2").href=colabUrl(current);$("vsc").href=$("vsc2").href=vscodeUrl(current);
+ const noRun=NORUN.includes(current+1);$("run").style.display=noRun?"none":"";
+ elsewhere(noRun?"<b>This lesson needs libraries that can't run in the browser.</b> Click <b>Open in Google Colab</b> to run it there (free, one click), or copy the code. If Colab isn't available, use VS Code (web).":MSG_DEFAULT,noRun);
  $("lib").textContent=l.p||"";$("libCard").classList.toggle("on",!!l.p);
  $("progress").style.width=((current+1)/lessons.length*100)+"%";$("progressText").textContent=`Lesson ${current+1} of ${lessons.length}`;
  $("prev").disabled=current===0;$("next").textContent=current===lessons.length-1?"🎉 Back to start":"Next lesson →";
@@ -1516,13 +1799,19 @@ $("run").onclick=async()=>{
   await py.runPythonAsync(src);
   $("output").textContent=(out.trimEnd()||"(Code ran with no printed output.)")+(err?"\n"+err:"");
   $("status").textContent="Done";
- }catch(e){$("output").textContent=(out?out+"\n":"")+"Python error:\n"+e.message;$("status").textContent="Check the code and try again";}
+ }catch(e){$("output").textContent=(out?out+"\n":"")+"Python error:\n"+e.message;$("status").textContent="Check the code and try again";
+  if(/Could not load Pyodide|Failed to fetch|NetworkError|No module named|ModuleNotFoundError|ImportError/.test(e.message)){
+   elsewhere("<b>This couldn't run in the browser</b> (no internet for the Python runtime, or a library that isn't available here). Open it in <b>Google Colab</b> (free, one click) or copy the code. If that isn't possible either, use <b>VS Code (web)</b> to read and edit it.",true);}}
  finally{btn.disabled=false;}
 };
-$("reset").onclick=()=>{$("code").value=lessons[current].c;$("output").textContent="Press “Run this code”.";};
+$("reset").onclick=()=>{$("code").value=lessons[current].c;paint();$("output").textContent="Press “Run this code”.";};
+$("copy").onclick=e=>copyText($("code").value,e.currentTarget);$("copy2").onclick=e=>copyText($("code").value,e.currentTarget);
+$("copyLib").onclick=e=>copyText(lessons[current].p||"",e.currentTarget);
+$("code").addEventListener("input",paint);
+$("code").addEventListener("scroll",()=>{$("hl").scrollTop=$("code").scrollTop;$("hl").scrollLeft=$("code").scrollLeft;});
 $("prev").onclick=()=>show(current-1);$("next").onclick=()=>show(current===lessons.length-1?0:current+1);
 $("search").addEventListener("input",e=>renderNav(e.target.value));
-$("code").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText("    ",s,t.selectionEnd,"end");}
+$("code").addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText("    ",s,t.selectionEnd,"end");paint();}
  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){$("run").click();}});
 $("lessonCount").textContent=lessons.length+" guided lessons";
 show(0);

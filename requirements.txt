@@ -1,0 +1,4 @@
+# Lessons 1-45 (run locally with: python run_all.py)
+numpy
+scikit-learn
+pandas

@@ -1,0 +1,8 @@
+# Only needed for the *_real_library.py reference files (lessons 46-60, plus PyTorch/transformers ones)
+anthropic
+langchain
+langchain-anthropic
+langgraph
+langsmith
+claude-agent-sdk
+mcp
